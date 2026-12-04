@@ -31,6 +31,13 @@
 .dw-hud{bottom:22px;left:clamp(16px,4vw,64px);display:grid;gap:8px}
 .dw-condition{display:flex;align-items:center;gap:8px;background:#183430eb;border:1px solid #d9ac76;border-radius:9px;padding:4px 8px;font-size:.85rem}
 .dw-condition button{border:0;border-radius:5px;background:#e7bf79;color:#17342e;font-weight:700;padding:3px 7px}
+.dw-research-table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}
+.dw-research-table caption{text-align:left;color:var(--ink);font-weight:700;margin-bottom:.55rem}
+.dw-research-table :is(th,td){padding:.5rem .2rem;text-align:left;border-bottom:1px solid #6a88756b}
+.dw-research-table tbody th{font-weight:500}
+.dw-score{display:flex;align-items:center;gap:.55rem;font-variant-numeric:tabular-nums}
+.dw-score meter{flex:1;min-width:2.5rem;width:6rem;accent-color:#e7bf79}
+.dw-game .dw-world-title[data-in-motion=true]{transform:scale(.53);opacity:.86}
 .dw-map-button{border:1px solid #7b969988;background:#132832;border-radius:16px;padding:5px;overflow:hidden;width:137px}
 .dw-minimap{display:block;width:100%;height:auto;overflow:hidden;border-radius:10px}
 .dw-minimap g[role=button]{cursor:pointer}

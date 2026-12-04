@@ -2,7 +2,7 @@ import { chromium } from '@playwright/test';
 import { existsSync } from 'node:fs';
 
 const chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const url = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3000';
+const url = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3000/world';
 const software = process.argv.includes('--software');
 const mobile = process.argv.includes('--mobile');
 const browser = await chromium.launch({
@@ -22,6 +22,22 @@ try {
   await page.addInitScript(() => {
     localStorage.setItem('developer-world-preferences-v1',JSON.stringify({seenIntro:true}));
     performance.mark('world-navigation');
+    const vitals={lcp:null,cls:0};
+    window.worldVitals=vitals;
+    if(PerformanceObserver.supportedEntryTypes.includes('largest-contentful-paint')){
+      new PerformanceObserver(list=>{vitals.lcp=Math.round(list.getEntries().at(-1).startTime);})
+        .observe({type:'largest-contentful-paint',buffered:true});
+    }
+    if(PerformanceObserver.supportedEntryTypes.includes('layout-shift')){
+      let windowStart=0,lastShift=0,score=0;
+      new PerformanceObserver(list=>{
+        for(const entry of list.getEntries()){
+          if(entry.hadRecentInput)continue;
+          if(entry.startTime-lastShift>1000||entry.startTime-windowStart>5000){windowStart=entry.startTime;score=0;}
+          lastShift=entry.startTime;score+=entry.value;vitals.cls=Math.max(vitals.cls,score);
+        }
+      }).observe({type:'layout-shift',buffered:true});
+    }
   });
   const addresses = [];
   page.on('response', response => {
@@ -53,6 +69,7 @@ try {
       p50:Math.round(frames[Math.floor(frames.length*.5)]),
       p95:Math.round(frames[Math.floor(frames.length*.95)]),
       bytes,
+      vitals:window.worldVitals,
     };
   });
   if (process.env.WORLD_SCREENSHOT) await page.screenshot({path:process.env.WORLD_SCREENSHOT});

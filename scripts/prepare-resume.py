@@ -27,16 +27,15 @@ items = [
 ]
 groups = {
     "SUMMARY": [
-        "Full stack developer and M.Sc. Software Systems student with more than two years of experience building web applications, machine learning systems and cloud software. Focused on MERN, Python and REST APIs, with working knowledge of AWS, Docker and CI/CD.",
+        "M.Sc. Software Systems student with full stack and software development internships and hands-on web and machine learning projects. Uses MERN, Python and REST APIs, with working knowledge of AWS, Docker and CI/CD.",
     ],
     "EXPERIENCE": [
-        "<b>IGBC Domain Expert &amp; Sustainability Assessor and AI Knowledge Engineer</b> · Current. Work in sustainability assessment for the Indian Green Building Council (IGBC) and in AI knowledge engineering.",
         "<b>Past internships:</b> Full Stack Developer Intern, JAC MediaLand (2026). Software Developer Intern, Twincord.",
     ],
     "TECHNICAL SKILLS": [
         "<b>Languages:</b> Python, JavaScript, TypeScript, Java, C, C++, PHP.",
         "<b>Frontend and mobile:</b> React, Next.js, React Native, Expo, Tailwind CSS, Bootstrap, HTML5, CSS3.",
-        "<b>Backend and data:</b> Node.js, Express, Django, REST, JWT, MongoDB, MySQL, Firebase.",
+        "<b>Backend and data:</b> Node.js, Express, Django, REST, JWT, MongoDB, MySQL, SQL Server, Firebase.",
         "<b>Cloud and DevOps:</b> AWS EC2, S3, RDS, Docker, Jenkins, GitHub Actions, CI/CD.",
         "<b>AI/ML:</b> TensorFlow, OpenCV, LSTM, Autoencoders, Random Forest, XGBoost, GraphCodeBERT, SHAP, Gemini API, Streamlit.",
         "<b>Testing and tools:</b> Selenium, API testing, Postman, Wireshark, Git, GitHub, VS Code, Figma, Jira, Oracle APEX, Agile/Scrum.",
@@ -44,19 +43,18 @@ groups = {
     "SELECTED PROJECTS": [
         "<b>ForensIQ</b> · Smart India Hackathon 2025 MVP for DVR/NVR forensic analysis. Covers more than 12 stages and supports eight vendors. Uses React, TypeScript, Node.js and Gemini, with evidence integrity checks, synchronized timelines and PDF/DOCX exports.",
         "<b>Bouquet Shop</b> · MERN storefront with catalog, checkout and order tracking. Added a GPT-powered support chatbot and a dashboard for inventory, orders and sales.",
-        "<b>Certificate Generator</b> · MERN platform for intern records, QR verification and PDF certificates. Automated email with Nodemailer, with an estimated 80% reduction in processing time.",
+        "<b>Certificate Generator</b> · MERN platform for intern records, QR verification, PDF certificates and automated email with Nodemailer.",
     ],
     "ADDITIONAL PROJECTS": [
-        "<b>API Downtime Analyzer</b> · Python monitoring with LSTM and autoencoders, plus real-time alerts. Reported prediction accuracy was approximately 90%.",
-        "<b>Rice Amount Calculation App</b> · Expo mobile app with JWT, SMS codes and PDF reports. Reported outcomes include 95% fewer manual calculation errors and over two hours saved per day.",
+        "<b>API Downtime Analyzer</b> · Python monitoring with LSTM and autoencoders, plus real-time alerts.",
+        "<b>Rice Amount Calculation App</b> · Expo mobile app for orders, collections and daily reports with JWT, SMS codes and PDF export.",
         "<b>Sign Language Translator</b> · Live recognition for more than 20 gestures and emotion detection with TensorFlow, OpenCV, Django REST and Streamlit.",
-        "<b>Explainable Software Defect Prediction</b> · Ongoing M.Sc. final project evaluating GraphCodeBERT against CNN and BiLSTM baselines with SHAP on Java, Python and C/C++ datasets.",
     ],
     "RESEARCH": [
-        "<b>Multi-Version Package Risk Aggregation with Heterogeneous Ensemble Learning for Malicious npm and PyPI Package Detection</b> · IEEE-format manuscript using Random Forest and XGBoost ensembles.",
+        "<b>What Does a Package Risk Score Detect? Release History, File Churn, and Control Selection in npm and PyPI</b> · Research manuscript with A. Vijay on how validation design affects package and release risk scores.",
     ],
     "EDUCATION": [
-        "<b>M.Sc. Software Systems</b> · Kongu Engineering College, Perundurai · 2023-Present · CGPA 7.12/10. Coursework includes data structures, cloud computing, machine learning, web technologies, software testing and database management.",
+        "<b>M.Sc. Software Systems</b> · Kongu Engineering College, Perundurai · 2023-2028 · CGPA 7.18/10. Coursework includes data structures, cloud computing, machine learning, web technologies, software testing and database management.",
         "<b>Higher Secondary Certificate</b> · Bharani Park Matriculation Higher Secondary School, Karur · 2023.",
     ],
     "CERTIFICATIONS AND TRAINING": [

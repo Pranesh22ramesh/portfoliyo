@@ -1,5 +1,42 @@
 # Developer World progress
 
+## Recruiter-first portfolio
+
+- The main route is an editorial portfolio with a real portrait, Resume, work, internships, technical skills, research, certification previews, awards and contact. The optional game and its existing asset loaders live at `/world`. The production baseline for the redesign was game release `3826d13` on Vercel project `pranesh_portfolio`, built from `main`.
+- Corrected the degree period to 2023–2028 and retained 7.18/10. Added SQL Server. The professional site and regenerated Resume show the past JAC MediaLand and Twincord internships. The excluded defect prediction project has no public route. The local JAC completion letter supports the May–November 2026 dates.
+- Preserved the package-risk manuscript results by evaluation protocol. The paper is a manuscript with publication unconfirmed. The chart uses its reported values.
+- The Certificate Generator image and link show the hosted sign-in. The Bouquet Shop image shows the original storefront from repository revision `4c2fc33`, rendered locally with external requests blocked. Its GitHub homepage URL returns a deployment 404, so the public repository is linked. Public dashboard access and authentic images or demos for the remaining projects were unavailable. Available credential originals have small gallery thumbnails and separate fullscreen pages. LinkedIn restricted automated access.
+- Motion uses CSS entrance and scroll animations, an opt-in native page transition where supported, and a fine-pointer effect on the hero link. Reduced-motion removes these effects. The professional homepage requests no world assets.
+- Build, TypeScript, ESLint, 15 Jest tests, and 11 Playwright scenarios passed. Chrome desktop, tablet and phone-size screenshots and Lighthouse reports are under `artifacts/visual-qa/recruiter`. Preview the production build locally with `npm run build` then `npm run start`.
+- Local production Lighthouse measured 100/100/100/100 on desktop and 98/100/100/100 with mobile throttling (performance, accessibility, best practices, SEO). LCP was 0.53 s and 2.41 s, respectively, with CLS 0 in both runs. A short automated scroll sample reached 144 FPS in Chrome and 143 FPS in Firefox on the desktop test machine. Physical phone performance and field INP remain unmeasured.
+
+## Licensed asset reference street
+
+- Audited the live application in Chrome and Vercel logs. Production served `3826d13`, with the original 39 kB roadster GLB loading as designed. The local baseline also loaded the roadster. The preceding renderer created the people, dog and foreground tree from in-engine geometry.
+- Replaced the player and five nearby residents with three licensed skeletal models. Added a skinned dog, a modeled tree, a paved PBR road strip and a daytime HDRI. The rest of the town still uses the previous assets while the reference street is evaluated. See `ASSET_MANIFEST.md` for the source and license of each asset.
+- Pruned unused animation buffers and resized large maps. The assets load after game startup, and ground materials and HDRI are reserved for hardware rendering. The existing low-detail models serve as the distant view and fallback.
+- A first screenshot exposed a rig normalization bug. Animated figures were almost invisible despite successful GLB requests. The fix updates the skeleton matrices before calculating model height. Final comparisons are under `artifacts/visual-qa/asset-benchmark`.
+- This checkpoint was reviewed locally as a reference street. The larger vehicle, building and wildlife asset replacements remain pending.
+
+## November portfolio and town revision
+
+- Set the CGPA to 7.18/10 and corrected the public Resume and IT Park to show the past JAC MediaLand and Twincord internships. Removed the incorrect employment entries and the project impact figures that could not be substantiated.
+- Used the local `PackageRisk_Manuscript.pdf` that matches the requested title. The similarly named DOCX has a different title. The Research Center shows dataset size, model architecture, protocol-specific results, within-package concordance and study limitations. The older GitHub repository is identified separately. Publication status remains unconfirmed. Automated access to the LinkedIn profile was blocked.
+- Added original Three.js geometry for the central bridge ribs, civic arches, Project Lab roof monitors, Garage façade trim and curb drains. Refined tree canopies, added five residents and made the Field Phone link to projects, contact and settings. Added a cockpit camera option for driving. No third-party assets or licenses were added.
+- Fixed the bridge water-depth regression. The car can cross the river using a bridge without stalling.
+- The character, animal and vehicle models still need the detailed replacement assets requested in the brief. The visual upgrade focuses on selected landmarks and foliage. The complete playable scene, browser checks and captures use the existing renderer and world systems.
+- Local captures for this checkpoint and the production baseline are in `artifacts/visual-qa/november-revision`.
+
+The production build, TypeScript checks, lint, 15 unit tests and all 10 Playwright scenarios passed. Chrome captured the production baseline and the revised local build at desktop and mobile sizes. The capture tour opened all ten destination panels and both interiors without browser errors. The published baseline reported commit `3826d13`.
+
+| Local Chrome sample at spawn | FPS | p95 frame | LCP | CLS | JS heap |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Intel UHD desktop | 4 | 486 ms | 1.51 s | 0 | 15 MiB |
+| Intel UHD with mobile viewport | 33 | 69 ms | 4.50 s | 0 | 20 MiB |
+| SwiftShader with 4× CPU throttling | 4 | 257 ms | 7.82 s | 0 | 18 MiB |
+
+The earlier local desktop sample reached 32 FPS. Performance varied during these short captures. The final samples fall short of the desktop and software targets. INP and physical phone performance remain unmeasured.
+
 ## Vehicle impact and water response
 
 - Vehicle impacts now reduce condition according to entry speed. The HUD offers repair, and a camera jolt and visible body scuffs mark stronger crashes.

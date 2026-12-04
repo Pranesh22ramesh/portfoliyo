@@ -8,6 +8,7 @@ import { createSignals } from './traffic-visual';
 import { makeRoom } from './interior';
 import { roomBlocked,type RoomId } from '@/lib/rooms';
 import { makeContactShadows, skyDome } from './lighting';
+import type { StreetMotion, streetActor } from './street-assets';
 import { bakeParked, car, compactCar, disposeWorld, person, town, wildlife, type CharacterRig } from './models';
 
 export type Preferences = { quality:'low'|'medium'|'high'; light:'cycle'|'day'|'night'; audio:boolean; color:string; seenIntro:boolean };
@@ -18,6 +19,7 @@ export type Game = {
   settings:(p:Preferences)=>void; gps:(d?:District)=>void; pause:(v:boolean)=>void;
   jump:()=>void; look:(radians:number)=>void; enterRoom:(id:RoomId)=>void; exitRoom:()=>void;
   repair:()=>void; recover:()=>void;
+  cockpit:(enabled:boolean)=>void;
   photo:(angle:number|null,zoom?:number)=>void; capture:()=>string; skip:()=>void;
 };
 type Events = {
@@ -120,10 +122,19 @@ export function startWorld(host:HTMLElement, input:Inputs, prefs:Preferences, ev
   let cameraYaw=0,signalTick=-1;
   let time=0, intro=prefs.seenIntro?0:3.4, first=true, raf=0, last=0, nextHUD=0, nextGPS=0, previousVisit:DistrictId|null=null;
   let nextImpact=0,crashShake=0;
+  let cockpit=false;
   let frames=0, sample=0, frameWorst=0, adaptiveCooldown=0, disposed=false, contextLost=false;
   let latestNear:District|undefined, latestPet=-1, latestNeighbor=-1, atSecret=false;
   let reflections:T.Texture|undefined,paintNormal:T.Texture|undefined;
+  let daylight:T.Texture|undefined;
+  const importedCast=new Map<T.Object3D,ReturnType<typeof streetActor>>();
+  let importedDog:ReturnType<typeof streetActor>|undefined;
+  let importedTree:T.Group|undefined;
   const meshRequest=new AbortController();
+  const reportAsset=(name:string)=>{
+    const canvas=renderer.domElement;
+    canvas.dataset.streetAssets=[canvas.dataset.streetAssets,name].filter(Boolean).join(' ');
+  };
   const upgradeVehicle=()=>{
     void import('./roadster').then(async ({loadRoadster,roadsterReflections,paintMicroNormal})=>{
       if(disposed||contextLost)return;
@@ -142,7 +153,7 @@ export function startWorld(host:HTMLElement, input:Inputs, prefs:Preferences, ev
         paintNormal=paintMicroNormal();
         vehicle.paint.normalMap=paintNormal;
         vehicle.paint.normalScale.set(.36,.36);
-        vehicle.paint.envMap=reflections;
+        vehicle.paint.envMap=daylight??reflections;
         vehicle.paint.envMapIntensity=.70;
         vehicle.paint.needsUpdate=true;
       }
@@ -154,6 +165,61 @@ export function startWorld(host:HTMLElement, input:Inputs, prefs:Preferences, ev
   const assetTimer=window.setTimeout(upgradeVehicle,500);
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduced)intro=0;
+  const streetTimer=window.setTimeout(()=>{
+    void import('./street-assets').then(assets=>{
+      const signal=meshRequest.signal;
+      const load=async (name:string,task:()=>Promise<void>)=>{
+        try{if(!signal.aborted){await task();if(!signal.aborted)reportAsset(name);}}
+        catch(error){if(!signal.aborted)console.warn(`Street asset ${name} unavailable.`,error);}
+      };
+      const localCast=[
+        {name:'resident-hoodie',roles:[{role:driver,color:'#458780'},{role:crowds[13],color:'#6e756f'}]},
+        {name:'resident-man',roles:[{role:crowds[0],color:'#354d5f'},{role:landlords[1],color:'#ac794f'}]},
+        {name:'resident-woman',roles:[{role:landlords[2],color:'#707b75'},{role:crowds[14],color:'#a66a58'}]},
+      ];
+      for(const {name,roles} of localCast)void load(name,async()=>{
+        const model=await assets.streetModel(name,signal);
+        if(signal.aborted){disposeWorld(model.scene);return;}
+        for(const {role,color} of roles){
+          const actor=assets.streetActor(model,2.02,color);
+          role.adopt(actor.model);
+          importedCast.set(role.root,actor);
+        }
+      });
+      void load('tree',async()=>{
+        const tree=await assets.streetModel('twisted-tree',signal);
+        if(signal.aborted){disposeWorld(tree.scene);return;}
+        const planted=assets.fitStreetModel(tree.scene,5.1);
+        // Translation lives on an unscaled parent to keep the model's base on the sidewalk.
+        const anchor=new T.Group();anchor.position.set(25,.25,40);anchor.add(planted);scene.add(anchor);
+        importedTree=anchor;
+      });
+      void load('dog',async()=>{
+        const dog=await assets.streetModel('dog',signal);
+        if(signal.aborted){disposeWorld(dog.scene);return;}
+        importedDog=assets.streetActor(dog,.86);
+        importedDog.model.position.y=-.23;
+        for(const child of animals[0].root.children)child.visible=false;
+        animals[0].root.add(importedDog.model);
+      });
+      if(!software)void load('asphalt',async()=>{
+        const road=await assets.pavedStreet(signal);
+        if(signal.aborted){disposeWorld(road);return;}
+        scene.add(road);
+      });
+      if(!software&&prefs.quality!=='low')void load('daylight',async()=>{
+        daylight=await assets.streetDaylight(signal);
+        if(signal.aborted){daylight.dispose();return;}
+        scene.environment=daylight;
+        vehicle.paint.envMap=daylight;
+        vehicle.paint.needsUpdate=true;
+      });
+    }).catch(error=>{if(!meshRequest.signal.aborted)console.warn('Street assets unavailable.',error);});
+  },950);
+  function animateImported(root:T.Object3D,dt:number,motion:StreetMotion){
+    const actor=importedCast.get(root);
+    if(actor?.model.visible)actor.tick(reduced?0:dt,motion);
+  }
 
   let needsResize=true;
   const resize=()=>{needsResize=true;};
@@ -191,13 +257,14 @@ export function startWorld(host:HTMLElement, input:Inputs, prefs:Preferences, ev
       m.scale.x=distance(a,b); m.rotation.y=-Math.atan2(b.z-a.z,b.x-a.x);
     });
   };
-  const playerPose=()=>{
+  const playerPose=(dt:number)=>{
     driver.root.visible=!motion.driving;
     driver.root.position.set(motion.player.x,(room?0:.12+lookoutHeight(motion.player.x,motion.player.z))+motion.height,motion.player.z);
     driver.root.rotation.y=motion.player.angle;
     const rig=driver.setDetail(!motion.driving);
-    if(!rig)return;
     const speed=Math.abs(motion.velocity);
+    animateImported(driver.root,dt,speed>5?'run':speed>.2?'walk':'idle');
+    if(!rig)return;
     animatePerson(rig,motion.stride,speed<.1?.018:Math.min(.83,.3+speed*.062));
     if(motion.height>.045){
       rig.legs[0].rotation.x=-.48;rig.legs[1].rotation.x=.19;
@@ -210,7 +277,7 @@ export function startWorld(host:HTMLElement, input:Inputs, prefs:Preferences, ev
   };
   const paintFrame=(dt:number)=>{
     applySize();
-    playerPose();
+    playerPose(dt);
     if(room){
       const walk=motion.player,aim=photo??(walk.angle+cameraYaw);
       const radius=photo===null?4.5:4.5/photoZoom;
@@ -227,10 +294,16 @@ export function startWorld(host:HTMLElement, input:Inputs, prefs:Preferences, ev
       return;
     }
     const pose=motion.driving?motion.car:motion.player;
+    if(importedTree){
+      const highDetail=distance(importedTree.position,pose)<(software?11:60);
+      importedTree.visible=highDetail;
+      city.streetTree.visible=!highDetail;
+    }
     const night=prefs.light==='night'?1:prefs.light==='day'?0:(1-Math.cos(time*.024))/2;
+    scene.environmentIntensity=.54-night*.43;
     sky.copy(daySky).lerp(nightSky,night);
     (scene.fog as T.Fog).color.copy(sky);
-    overhead.intensity=1.86-night*1.07; sun.intensity=2.92-night*2.77;
+    overhead.intensity=1.59-night*.84; sun.intensity=2.96-night*2.79;
     vehicle.paint.envMapIntensity=.72-night*.51;
     atmosphere.material.uniforms.night.value=night;
     city.bulbs.emissiveIntensity=.03+night*1.65; city.water.uniforms.time.value=reduced?0:time; city.water.uniforms.night.value=night;
@@ -288,6 +361,7 @@ export function startWorld(host:HTMLElement, input:Inputs, prefs:Preferences, ev
         p.root.visible=range<50;
         if(!p.root.visible)return;
         const rig=p.setDetail(range<(software?14:25));
+        animateImported(p.root,dt,'idle');
         p.root.rotation.y=Math.sin(time*.6+i)*.25;
         if(!rig)return;
         rig.head.rotation.y=Math.sin(time*.69+i)*.19;
@@ -317,12 +391,17 @@ export function startWorld(host:HTMLElement, input:Inputs, prefs:Preferences, ev
         if(!p.root.visible)return;
         const detailed=range<(software?10:22);
         const rig=p.setDetail(detailed);
+        animateImported(p.root,dt,canWalk?'walk':sitting?'sitting':'idle');
         const facing=!motion.driving&&range<2.75?Math.atan2(pose.x-npcX,pose.z-npcZ):
           canWalk?(delta>0?Math.PI/2:-Math.PI/2):Math.sin(.48*time+i)*.19;
         p.root.rotation.y+=Math.atan2(Math.sin(facing-p.root.rotation.y),Math.cos(facing-p.root.rotation.y))*Math.min(1,dt*7);
         if(rig){
           animatePerson(rig,time*5+i,canWalk?.36:.035);
           rig.head.rotation.y=Math.sin(time*.72+i)*.17;
+          if(n.motion==='work'&&range>2.75){
+            rig.elbows[0].rotation.x=-.65;rig.elbows[1].rotation.x=-.9;
+            rig.arms[0].rotation.x=-.34;rig.arms[1].rotation.x=-.43+Math.sin(time*1.6+i)*.19;
+          }
           if(sitting){rig.legs[0].rotation.x=-1.2;rig.legs[1].rotation.x=-1.13;rig.knees[0].rotation.x=1.14;rig.knees[1].rotation.x=1.09;}
         }
       });
@@ -340,6 +419,10 @@ export function startWorld(host:HTMLElement, input:Inputs, prefs:Preferences, ev
         p.root.position.set(animalX,i<2?.36:i===2?.11:i%2?5+i*.23:.95+Math.sin(time+i)*.28,animalZ);
         p.root.rotation.y=-a+.4;
         p.root.visible=distance({x,z},pose)<61&&(i<3||quality>.72);
+        if(i===0&&importedDog){
+          if(p.root.visible&&distance(p.root.position,pose)<24)importedDog.tick(reduced?0:dt,carRange<5?'run':'walk');
+          return;
+        }
         if(p.root.visible&&p.tail&&!reduced)p.tail.rotation.y=Math.sin(time*5+i)*.51;
         if(p.root.visible)p.limbs.forEach((limb,j)=>{if(i<2)limb.rotation.x=Math.sin(time*6+j*Math.PI/2)*.46;else limb.rotation.z=(j?1:-1)*Math.sin(time*(i===2?3:11))*.66;});
       });
@@ -363,6 +446,11 @@ export function startWorld(host:HTMLElement, input:Inputs, prefs:Preferences, ev
     }
     look.copy(target);
     if(photo===null){look.x+=Math.sin(aim)*4.4; look.z+=Math.cos(aim)*4.4;}
+    if(cockpit&&motion.driving&&photo===null&&intro===0){
+      const heading=pose.angle;
+      desired.set(pose.x-Math.sin(heading)*.32,1.54+terrain-motion.water*.38,pose.z-Math.cos(heading)*.32);
+      look.set(desired.x+Math.sin(aim)*12,desired.y-.35,desired.z+Math.cos(aim)*12);
+    }
     camera.position.lerp(desired,first?1:1-Math.exp(-dt*(photo===null?6.5:12)));
     if(crashShake>.001){camera.position.x+=Math.sin(time*72)*crashShake;camera.position.y+=Math.cos(time*63)*crashShake*.55;crashShake*=Math.exp(-dt*13);}
     camera.lookAt(look);
@@ -452,7 +540,7 @@ export function startWorld(host:HTMLElement, input:Inputs, prefs:Preferences, ev
     cameraYaw=0;first=true;updateHUD();wake();
   }
   return {
-    destroy(){if(room){const old=room;room=undefined;scene.add(driver.root);disposeWorld(old.view.scene);}disposed=true;meshRequest.abort();window.clearTimeout(assetTimer);reflections?.dispose();paintNormal?.dispose();halt();document.removeEventListener('visibilitychange',sync);observer.disconnect();renderer.domElement.removeEventListener('webglcontextlost',onLoss);disposeWorld(scene);renderer.dispose();renderer.domElement.remove();},
+    destroy(){if(room){const old=room;room=undefined;scene.add(driver.root);disposeWorld(old.view.scene);}disposed=true;meshRequest.abort();window.clearTimeout(assetTimer);window.clearTimeout(streetTimer);reflections?.dispose();daylight?.dispose();halt();document.removeEventListener('visibilitychange',sync);observer.disconnect();renderer.domElement.removeEventListener('webglcontextlost',onLoss);disposeWorld(scene);renderer.dispose();renderer.domElement.remove();},
     interact(){
       updateHUD();
       if(room){events.note('Use the Exit building button to return outside.');return;}
@@ -464,6 +552,7 @@ export function startWorld(host:HTMLElement, input:Inputs, prefs:Preferences, ev
     },
     vehicle(){if(room)return;events.note(enterExit(motion,outdoorSolid));updateHUD();},
     jump(){jump(motion);},
+    cockpit(enabled){cockpit=enabled;},
     repair(){repair(motion);events.note('Vehicle repaired.');updateHUD();},
     recover(){recover(motion);events.note('Vehicle recovered at the city entrance.');updateHUD();},
     look(radians){cameraYaw=T.MathUtils.clamp(cameraYaw+radians,-Math.PI,Math.PI);},

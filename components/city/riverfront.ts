@@ -8,6 +8,25 @@ const log=new T.CylinderGeometry(.43,.5,1,9);
 const brick='#bdab8b';
 const rail='#3c5e55';
 
+const bridgeRise=(z:number)=>1.44+5*(1-(z/6.55)**2);
+const bridgeRib=new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({length:13},(_,i)=>{
+  const z=-6.55+i*13.1/12;
+  return new T.Vector3(0,bridgeRise(z),z);
+})),30,.16,8,false);
+
+function bridgeLandmark(put:Place){
+  for(const x of [9.45,20.55]){
+    put(x,0,0,1,1,1,'#355858',bridgeRib);
+    put(x+(x<15?-.25:.25),0,0,1,1,1,'#769187',bridgeRib);
+    for(const z of [-5,-3.75,-2.5,-1.25,0,1.25,2.5,3.75,5]){
+      const top=bridgeRise(z);
+      put(x,(top+1.04)/2,z,.07,top-1.04,.075,'#426961');
+      put(x,1.18,z,.18,.19,.17,'#c59e69');
+    }
+  }
+  for(const z of [-2.5,0,2.5])put(15,bridgeRise(z),z,11.16,.132,.175,'#5a7570');
+}
+
 export function makePondLookout(put:Place){
   const {x,z,width,depth}=pondLookout;
   const hill=new T.PlaneGeometry(width,depth,28,16).rotateX(-Math.PI/2).translate(x,.014,z);
@@ -42,6 +61,7 @@ export function makePondLookout(put:Place){
 
 /** Landscaped banks stay outside bridge and navigation clearances. */
 export function riverfront(put:Place,full:boolean){
+  bridgeLandmark(put);
   for(const side of [-1,1]){
     for(const [x,span] of [[-29.7,13.5],[.8,13.4],[29.5,13.4],[59.6,13.1]]){
       put(x,-.22,side*7.7,span,.56,1.62,'#70805e');

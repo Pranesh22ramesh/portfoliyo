@@ -17,6 +17,30 @@ function roof() {
 }
 const gable=roof();
 
+function archBand(){
+  const profile=new T.Shape();
+  profile.absarc(0,0,.5,0,Math.PI,false);
+  profile.lineTo(-.405,0);
+  profile.absarc(0,0,.405,Math.PI,0,true);
+  profile.closePath();
+  return new T.ExtrudeGeometry(profile,{depth:1,curveSegments:12,bevelEnabled:false}).translate(0,0,-.5);
+}
+const arch=archBand();
+
+function arcade(put:Place,x:number,z:number,paint:string){
+  for(const bay of [-1,0,1]){
+    const center=x+bay*3.1;
+    put(center,2.64,z,3.16,2.04,.31,paint,arch);
+    if(bay!==0)put(center,1.52,z-.14,2.55,2.41,.14,'#365357');
+    for(const side of [-1,1]){
+      put(center+side*1.42,1.42,z,.23,2.44,.43,paint);
+      if(bay!==0)put(center+side*.61,1.56,z+.02,.045,1.84,.1,'#8ba4a0');
+    }
+    if(bay!==0)put(center,1.87,z+.04,2.56,.07,.1,'#8ba4a0');
+  }
+  put(x,.38,z-.18,9.54,.18,.7,'#c3ae8f');
+}
+
 const buildings = {
   home:{wall:'#d79467',roof:'#904e42',height:4.8,style:'house'},
   garage:{wall:'#d3a24c',roof:'#405356',height:4.3,style:'garage'},
@@ -60,6 +84,19 @@ export function facade(put:Place,d:Exclude<District,{id:'park'}>) {
     put(x-3.3,h+1.9,z+3.52,.38,.77,.26,'#3b625f');
     put(x+4.8,h+1.47,z+2.85,.14,1.65,.14,'#526c5d',round);
     put(x+5.27,h+2.14,z+2.85,.94,.26,.09,'#d8a567');
+  }
+  if(d.id==='projects'){
+    // Repeated roof monitors give the lab the profile of a converted workshop.
+    for(const bay of [-1,0,1]){
+      const sx=x+bay*4.1;
+      put(sx,h+.46,z-1.6,4.17,2.15,8.4,'#284954',gable);
+      for(const side of [-1,1])put(sx+side*1.98,h+.98,z-1.6,.095,1.1,8.35,'#a7c1bf');
+      put(sx,h+2.65,z-1.6,.14,.09,8.55,'#b79972');
+    }
+    for(const side of [-1,1]){
+      put(x+side*7.72,1.01,z,.22,1.36,13.28,'#b28b69');
+      for(let course=0;course<5;course++)put(x+side*7.85,.5+course*.235,z,.025,.032,13.22,'#735d4d');
+    }
   }
   const doorWidth=retail?4.8:2.55;
   put(x,1.59,front,doorWidth+.42,2.78,.26,trim);
@@ -140,6 +177,15 @@ export function facade(put:Place,d:Exclude<District,{id:'park'}>) {
       put(x+side*6.35+j*.49,1.12,front+2.13,.24,.19,.25,side===1?'#e4a183':'#f2c66d',foliage);
     }
   }
+  if(d.id==='university'||d.id==='achievements')arcade(put,x,front+.46,d.id==='university'?'#e3b583':'#dbc49c');
+  if(d.id==='garage'){
+    for(const dx of [-6.25,6.25]){
+      put(x+dx,2.18,front+.42,.33,3.69,.76,'#995844');
+      put(x+dx,3.94,front+.43,.73,.21,.83,'#e2b680');
+    }
+    put(x,4.34,front+.30,13.35,.19,1.01,'#b46e57');
+    for(let rib=-8;rib<=8;rib++)put(x+rib*.76,4.41,front+.34,.056,.17,1.0,'#ebbe88');
+  }
 }
 
 export function streetscape(put:Place) {
@@ -155,6 +201,9 @@ export function streetscape(put:Place) {
     for(const [dx,dz] of [[-6.9,-6.2],[6.9,6.2]]){
       put(x+dx,.22,z+dz,1.3,.16,1.25,'#d7ac76');
       for(let j=-1;j<=1;j++)put(x+dx+j*.32,.308,z+dz,.13,.018,.91,'#b48657');
+      const gutter=x+Math.sign(dx)*4.83;
+      put(gutter,.119,z+dz,.51,.02,.83,'#303b40');
+      for(let bar=-2;bar<=2;bar++)put(gutter,.132,z+dz+bar*.14,.47,.016,.029,'#6e7470');
     }
   }
   for(const z of [-7.8,7.8])for(let i=0;i<42;i++){

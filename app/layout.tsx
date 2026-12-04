@@ -1,25 +1,26 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { github, linkedin, profile, site } from '@/lib/portfolio';
 
-const description = 'Explore Pranesh B R’s full stack, AI and cloud portfolio in a playable 3D city, with projects, research and credentials.';
+const title = `${profile.name} | Software Engineering Portfolio`;
+const description = 'Software engineering portfolio of Pranesh B R. Explore full stack projects, internship experience and npm and PyPI package risk research.';
 
 export const metadata: Metadata = {
   metadataBase:new URL(site),
-  title:{default:`Developer World | ${profile.name}`,template:`%s | ${profile.name}`},
+  title:{default:title,template:`%s | ${profile.name}`},
   description,
   icons:{icon:'/favicon.svg'},
-  openGraph:{type:'website',url:site,title:`Developer World | ${profile.name}`,description,images:['/world-preview.webp']},
-  twitter:{card:'summary_large_image',title:`Developer World | ${profile.name}`,description,images:['/world-preview.webp']},
+  openGraph:{type:'website',url:site,title,description,images:[{url:'/opengraph-image',width:1200,height:630,alt:'Pranesh B R, software engineering portfolio'}]},
+  twitter:{card:'summary_large_image',title,description,images:['/opengraph-image']},
 };
 
 export default function RootLayout({children}:{children:React.ReactNode}) {
   return <html lang="en" suppressHydrationWarning><body className="font-sans bg-background text-foreground">
-    <ThemeProvider>{children}</ThemeProvider>
+    <script dangerouslySetInnerHTML={{__html:"try{if(localStorage.getItem('portfolio-color-scheme')==='dark')document.documentElement.dataset.folioTheme='dark'}catch(e){}"}}/>
+    {children}
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({
       '@context':'https://schema.org','@type':'Person',name:profile.name,alternateName:'Pranesh Ramesh',url:site,
-      alumniOf:'Kongu Engineering College',sameAs:[github,linkedin],
+      affiliation:{'@type':'CollegeOrUniversity',name:'Kongu Engineering College'},sameAs:[github,linkedin],
     })}}/>
   </body></html>;
 }

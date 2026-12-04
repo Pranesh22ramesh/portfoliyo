@@ -74,6 +74,7 @@ export function City(){
   const [note,setNote]=useState(''), [pet,setPet]=useState(0), [angle,setAngle]=useState(1.3);
   const [neighbor,setNeighbor]=useState<Neighbor>();
   const [photoZoom,setPhotoZoom]=useState(1);
+  const [cockpit,setCockpit]=useState(false);
   const [stick,setStick]=useState({x:0,z:0});
   const noteTimer=useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [hasIntro,setHasIntro]=useState(false);
@@ -190,6 +191,7 @@ export function City(){
     return ()=>{cancelled=true;clearTimeout(introTimer);observer?.disconnect();instance?.destroy();game.current=null;};
   },[attempt,inform,open,openDistrict,patch,visit]);
   const visible=useRef(true), activePanel=useRef<Panel|null>(null);
+  useEffect(()=>{if(status==='ready')game.current?.cockpit(cockpit);},[cockpit,status]);
   useEffect(()=>{
     activePanel.current=panel;
     const el=dialog.current;
@@ -326,6 +328,9 @@ export function City(){
           <div className="dw-phone-apps">
             <button onClick={()=>open('directory')}>Directory</button><button onClick={()=>open('map')}>Map</button>
             <button onClick={()=>open('resume')}>Resume</button><button onClick={()=>open('passport')}>Passport</button>
+            <button onClick={()=>openDistrict(districts.find(d=>d.id==='projects')!)}>Projects</button>
+            <button onClick={()=>openDistrict(districts.find(d=>d.id==='contact')!)}>Contact</button>
+            <button onClick={()=>open('settings')}>Settings</button>
           </div>
           <h3>Optional missions</h3>
           <ul className="dw-missions">{missions.map(item=><li key={item.id}>
@@ -367,9 +372,10 @@ export function City(){
             <label>Graphics<select aria-label="Graphics" value={prefs.quality} onChange={e=>patch({quality:e.target.value as Preferences['quality']})}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
             <label>Lighting<select aria-label="Lighting" value={prefs.light} onChange={e=>patch({light:e.target.value as Preferences['light']})}><option value="cycle">Day / night cycle</option><option value="day">Day</option><option value="night">Night</option></select></label>
             <button aria-pressed={prefs.audio} onClick={()=>patch({audio:!prefs.audio})}>{prefs.audio?<Volume2 size={17}/>:<VolumeX size={17}/>} Audio {prefs.audio?'on':'off'}</button>
+            <button aria-pressed={cockpit} onClick={()=>setCockpit(value=>!value)}>Cockpit camera</button>
           </div>
           <fieldset className="dw-paint"><legend>Supercar paint</legend>{paint.map((c,i)=><button key={c} aria-label={['Coral','Sky blue','Lavender','Mint','Gold','White'][i]} aria-pressed={prefs.color===c} style={{background:c}} onClick={()=>patch({color:c})}/>)}</fieldset>
-          <div className="dw-actions"><button onClick={()=>open('tutorial')}>Controls</button><button onClick={()=>open('map')}>Navigation</button><button disabled={status!=='ready'} onClick={()=>{game.current?.travel();setPanel(null);}}>Reset vehicle</button></div>
+          <div className="dw-actions"><button onClick={()=>open('tutorial')}>Controls</button><button onClick={()=>open('map')}>Navigation</button><button disabled={status!=='ready'} onClick={()=>{game.current?.travel();setPanel(null);}}>Reset vehicle</button><a href="/">Professional portfolio</a></div>
           {stats&&<p className="dw-stats" data-testid="world-performance">{stats.fps} FPS · worst frame {stats.frame} ms · {stats.draws} draws · {stats.triangles} triangles · {stats.scale}× render scale</p>}
         </>}
         {panel==='photo'&&<>

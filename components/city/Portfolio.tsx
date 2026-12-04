@@ -36,7 +36,11 @@ export function Portfolio({id,onDetail}:{id:DistrictId;onDetail?:(kind:DetailKin
       <ul>{additionalTraining.map(course=><li key={course.title}>{course.title} · {course.provider} · {course.year}</li>)}</ul>
     </div></>;
     case 'research': return <div className="dw-entries">
-      <article><small>Research manuscript</small><h3>{research.title}</h3><p>{research.description}</p><a href={research.repo}>View GitHub repository</a></article>
+      <article><small>Research manuscript · Publication unconfirmed</small><h3>{research.title}</h3><p>{research.authors}</p><p>{research.description}</p>
+        <h4>Scoring and evaluation</h4><p>{research.method}</p>
+        <table className="dw-research-table"><caption>Manuscript results by evaluation protocol</caption><thead><tr><th scope="col">Protocol</th><th scope="col">ROC-AUC</th></tr></thead><tbody>{research.results.map(([label,value])=><tr key={label}><th scope="row">{label}</th><td><span className="dw-score"><meter aria-hidden="true" min={0} max={1} value={value}/>{value.toFixed(3)}</span></td></tr>)}</tbody></table>
+        <p>Within-package concordance was 0.600 across 122 packages, with a conditional 95% interval of 0.541–0.658. This uses a different metric from ROC-AUC.</p>
+        <h4>Limitations</h4><p>{research.limitations}</p><a href={research.repo}>View earlier implementation on GitHub</a></article>
       {researchProjects.map(p=><article key={p.id}>
         <h3>{p.title}</h3><p>{p.solution}</p><a href={'/projects/'+p.id} onClick={onDetail?e=>detail(e,'project',p.id):undefined}>Read case study</a>
       </article>)}

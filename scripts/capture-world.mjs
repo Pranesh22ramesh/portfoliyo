@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
-const url=process.env.PLAYWRIGHT_BASE_URL??'http://127.0.0.1:3000';
+const url=process.env.PLAYWRIGHT_BASE_URL??'http://127.0.0.1:3000/world';
 const dir=process.env.WORLD_QA_DIR??'artifacts/visual-qa';
 const prefix=process.argv[2]??'local';
 mkdirSync(dir,{recursive:true});
@@ -21,11 +21,40 @@ for(const mobile of [false,true]){
   const release=await page.locator('main').getAttribute('data-release');
   if(process.env.WORLD_EXPECT_RELEASE&&release!==process.env.WORLD_EXPECT_RELEASE)throw new Error(`Expected ${process.env.WORLD_EXPECT_RELEASE}, received ${release}`);
   await page.locator('canvas[data-roadster="gltf"]').waitFor({timeout:15000});
+  if(process.env.WORLD_EXPECT_STREET){
+    const assets=process.env.WORLD_EXPECT_STREET.split(' ');
+    await page.waitForFunction(names=>{
+      const installed=document.querySelector('canvas')?.getAttribute('data-street-assets')?.split(' ')??[];
+      return names.every(name=>installed.includes(name));
+    },assets,{timeout:30000});
+  }
   await page.evaluate(()=>window.scrollTo(500,500));
   const overflow=await page.evaluate(()=>scrollX||scrollY||document.documentElement.scrollHeight!==innerHeight||document.documentElement.scrollWidth!==innerWidth);
   if(overflow)throw new Error('The game page scrolls.');
   await page.waitForTimeout(650);
   await page.screenshot({path:dir+'/'+prefix+(mobile?'-mobile':'-street')+'.png'});
+  if(!mobile){
+    const dialog=page.getByRole('dialog');
+    await page.getByRole('button',{name:'Settings',exact:true}).click();
+    const cockpit=dialog.getByRole('button',{name:'Cockpit camera'});
+    if(await cockpit.count()){
+      await cockpit.click();
+      await dialog.getByRole('button',{name:'Close panel'}).click();
+      await page.waitForTimeout(400);
+      await page.screenshot({path:dir+'/'+prefix+'-cockpit.png'});
+      await page.getByRole('button',{name:'Settings',exact:true}).click();
+      await cockpit.click();
+    }
+    await dialog.getByRole('button',{name:'Close panel'}).click();
+    if(process.env.WORLD_EXPECT_STREET){
+      await page.getByRole('button',{name:'Exit car',exact:true}).click();
+      await page.getByRole('button',{name:'Enter car',exact:true}).waitFor();
+      await page.waitForTimeout(450);
+      await page.screenshot({path:dir+'/'+prefix+'-player.png'});
+      await page.getByRole('button',{name:'Enter car',exact:true}).click();
+      await page.getByRole('button',{name:'Exit car',exact:true}).waitFor();
+    }
+  }
   const phone=page.getByRole('button',{name:'Field phone',exact:true});
   if(await phone.count()){
     await phone.click();
@@ -87,7 +116,9 @@ for(const mobile of [false,true]){
     await page.waitForTimeout(400);
     await page.screenshot({path:dir+'/'+prefix+'-night.png'});
     const fullscreen=await page.getByRole('button',{name:'Destination directory'}).count();
-    await page.goto(url+(fullscreen?'/#portfolio':'/#recruiter'));
+    const directory=new URL(url);
+    directory.hash=fullscreen?'portfolio':'recruiter';
+    await page.goto(directory.href);
     await page.getByRole('searchbox').waitFor();
     await page.screenshot({path:dir+'/'+prefix+(fullscreen?'-directory.png':'-recruiter.png')});
   }

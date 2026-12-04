@@ -22,6 +22,7 @@ test('vehicle impact reduces condition, water stalls it, and recovery restores d
   repair(m);
   expect(m.health).toBe(100);
   expect(waterDepth(0,0)).toBeGreaterThan(1);
+  expect(waterDepth(15,0)).toBe(0);
   expect(blocked(0,0,1.7,true)).toBe(false);
   Object.assign(m.car,{x:0,z:0});
   input.up=true;

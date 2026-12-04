@@ -41,7 +41,7 @@ export function entrance(d: District): Point { return { x: d.x + 5, z: d.z + 10 
 export function parking(d: District) { return { x: d.x + 4, z: d.z + 14, angle: Math.PI / 2 }; }
 export function distance(a: Point, b: Point) { return Math.hypot(a.x - b.x, a.z - b.z); }
 export function waterDepth(x:number,z:number){
-  if(Math.abs(z)<7.1&&x>-57&&x<86)return 1.9;
+  if(Math.abs(z)<7.1&&x>-57&&x<86&&!columns.some(c=>Math.abs(c-x)<5.6))return 1.9;
   const pond=((x-61)/9)**2+((z+57)/7)**2;
   return pond<1?1.1*(1-pond):0;
 }

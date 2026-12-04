@@ -21,7 +21,7 @@ export function Directory({onSelect}:{onSelect:(d:District)=>void}){
   const terms=query.toLowerCase().trim().split(/\s+/);
   const matches=districts.filter(d=>terms.every(t=>[d.name,d.topic,keywords[d.id]].join(' ').toLowerCase().includes(t)));
   return <>
-    <label className="dw-search">Search portfolio<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Try MERN, ForensIQ or IGBC"/></label>
+    <label className="dw-search">Search portfolio<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Try MERN, ForensIQ or Twincord"/></label>
     <ul className="dw-atlas-list" aria-label="Portfolio destinations">
       {matches.map(d=><li key={d.id}>
         <button type="button" style={{'--district':d.color} as CSSProperties} onClick={()=>onSelect(d)}>

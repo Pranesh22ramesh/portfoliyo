@@ -16,7 +16,7 @@ const RESUME_DATA = {
   languages: ['Tamil', 'English'],
   summary: 'Driven Software Systems student with practical experience in web development, UI optimization, debugging, AWS cloud services, and DevOps practices. Eager to contribute to scalable frontend solutions and cloud-based applications while continually enhancing technical and professional skills.',
   education: [
-    { school: 'Kongu Engineering College, Perundurai', degree: 'Master of Science (Software Systems)', year: '2023 - Present', cgpa: '7.12' },
+    { school: 'Kongu Engineering College, Perundurai', degree: 'Master of Science (Software Systems)', year: '2023 - 2028', cgpa: '7.18' },
     { school: 'Bharani Park Matriculation Hr Sec School', degree: 'Matriculation', year: 'Year of Passing: 2023', percentage: '61%' },
   ],
   specializedIn: ['C', 'C++', 'Python (Advanced)', 'MySQL', 'MongoDB', 'Java (Intermediate)', 'HTML', 'CSS', 'DevOps', 'Node.js', 'JavaScript', 'AWS (EC2, S3, RDS)', 'React', 'PHP', 'Express'],

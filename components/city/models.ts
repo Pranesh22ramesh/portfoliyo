@@ -337,10 +337,13 @@ export function person(color:string, skin:string, style=0){
   collapse(distant);
   root.add(distant);
   let rig:CharacterRig|undefined;
+  let imported:T.Object3D|undefined;
   return {
     root,
+    adopt(model:T.Object3D){imported=model;model.visible=false;root.add(model);},
     setDetail(near:boolean){
       distant.visible=!near;
+      if(imported){imported.visible=near;if(rig)rig.actor.visible=false;return undefined;}
       if(near&&!rig){rig=makePersonRig(color,skin,style);root.add(rig.actor);}
       if(rig)rig.actor.visible=near;
       return near?rig:undefined;
@@ -509,13 +512,13 @@ export function town(textured=true) {
       const branch=mesh([x+side*h*.063,h*.53,z,.18,h*.34,.19,'#76583e',bevel]);
       branch.rotation.z=-side*.48; root.add(branch);
     }
-    const crown:Shape=[x,h*.78,z,h*.87,h*.82,h*.85,['#438e69','#5ca66d','#699e64','#7db475'][n%4],n%3===0?cone:ball];
+    const crown:Shape=[x,h*.81,z,h*.62,h*.65,h*.62,['#438e69','#5ca66d','#699e64','#7db475'][n%4],n%3===0?cone:ball];
     if(moving){
       const leaf=mesh(crown);root.add(leaf);foliage.push(leaf);
-      for(let i=0;i<5;i++){
+      for(let i=0;i<9;i++){
         const a=i*2.4+n, size=.24+random(n+i*17)*.17;
         permanent(x+Math.cos(a)*h*.20,h*(.67+random(n+i*19)*.23),z+Math.sin(a)*h*.19,h*size,h*.31,h*size,
-          ['#64945d','#749d5f','#879c63','#56815a','#a0a977'][i],ball);
+          ['#517d56','#749d5f','#879c63','#56815a','#a0a977'][i%5],ball);
       }
     }
     else permanent(...crown);
@@ -525,7 +528,10 @@ export function town(textured=true) {
       permanent(x+.24,h*.91,z-.34,h*.66,h*.46,h*.58,'#88ab6e',ball);
     }
   };
-  for(const [i,x,z] of [[4,-8,32],[3,8,20],[8,25,40],[6,39,34],[9,-38,29],[7,52,-36],[15,68,-33],[16,56,-49],[17,68,-65]]) tree(x,z,i,i%2===0);
+  const streetTree=new T.Group();
+  pieces(streetTree,[[25,1.2,40,.4,2.4,.4,'#805940',bevel],[25,3,40,2.7,2.6,2.5,'#669060',ball]]);
+  root.add(streetTree);
+  for(const [i,x,z] of [[4,-8,32],[3,8,20],[6,39,34],[9,-38,29],[7,52,-36],[15,68,-33],[16,56,-49],[17,68,-65]]) tree(x,z,i,i%2===0);
   for(let i=0;i<320;i++){
     const x=-54+random(i)*138,z=-82+random(i+320)*147;
     if(Math.abs(z)<8||columns.some(v=>Math.abs(v-x)<8)||streets.some(v=>Math.abs(v-z)<7)||districts.some(v=>Math.abs(v.x-x)<10&&Math.abs(v.z-z)<10)||Math.hypot(x-61,z+57)<10)continue;
@@ -596,10 +602,10 @@ export function town(textured=true) {
   });
   const spray=new T.InstancedMesh(ball,material('#c7f3ed'),9);
   spray.frustumCulled=false; root.add(spray);
-  return {root,water,bulbs,clouds,foliage,spray,facadeDetails};
+  return {root,water,bulbs,clouds,foliage,spray,facadeDetails,streetTree};
 }
 
-export function disposeWorld(scene:T.Scene) {
+export function disposeWorld(scene:T.Object3D) {
   const geometries=new Set<T.BufferGeometry>();
   const mats=new Set<T.Material>();
   scene.traverse(o=>{
@@ -611,6 +617,11 @@ export function disposeWorld(scene:T.Scene) {
   });
   geometries.forEach(g=>{if(!sharedGeometries.has(g))g.dispose();});
   const maps=new Set<T.Texture>();
-  mats.forEach(m=>{const map=(m as T.MeshBasicMaterial).map;if(map)maps.add(map);if(m!==vertexPaint&&m!==townPaint&&!Array.from(materials.values()).includes(m as T.MeshStandardMaterial))m.dispose();});
+  mats.forEach(m=>{
+    if(m===vertexPaint||m===townPaint||Array.from(materials.values()).includes(m as T.MeshStandardMaterial))return;
+    const surface=m as T.MeshStandardMaterial;
+    for(const texture of [surface.map,surface.normalMap,surface.roughnessMap,surface.metalnessMap,surface.aoMap,surface.emissiveMap])if(texture)maps.add(texture);
+    m.dispose();
+  });
   maps.forEach(map=>map.dispose());
 }

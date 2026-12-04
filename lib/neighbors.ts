@@ -12,6 +12,11 @@ export const neighbors = [
   {name:'Kiran',role:'Cyclist',line:'I switched to two wheels after the GPS sent me through a fountain.',x:22,z:22,motion:'walk',color:'#649c9c',skin:'#c19067',outfit:6},
   {name:'Leela',role:'Museum visitor',line:'I came for the awards. I stayed for the air conditioning.',x:22,z:-21.8,motion:'walk',color:'#ad8075',skin:'#8b5f4d',outfit:8},
   {name:'Tara',role:'Trail steward',line:'Follow the path up to the pond lookout. Across the north road, the Research Center has an exhibit on machine learning.',x:53.8,z:-66.5,motion:'stand',color:'#baa16d',skin:'#96664e',outfit:6},
+  {name:'Arul',role:'Fisherman',line:'An hour beside the river beats refreshing the build logs.',x:33.4,z:8.8,motion:'work',color:'#587980',skin:'#9a674e',outfit:1},
+  {name:'Yazhini',role:'Street artist',line:'The Garage looks different before sunset. I keep running out of ochre.',x:8.8,z:35,motion:'work',color:'#ab695e',skin:'#a97253',outfit:8},
+  {name:'Sofia',role:'Tourist',line:'I came for the museum and somehow ended up reviewing a case study.',x:36.7,z:-21.7,motion:'walk',color:'#80709b',skin:'#d19a83',outfit:4},
+  {name:'Hema',role:'Pet owner',line:'Byte thinks a leash is a very long charging cable.',x:57.2,z:-34.4,motion:'stand',color:'#bc884f',skin:'#8d604e',outfit:3},
+  {name:'Mani',role:'Street musician',line:'I play by the cafe because the espresso machine keeps good time.',x:32.6,z:-51.8,motion:'work',color:'#557766',skin:'#85523e',outfit:9},
 ] as const;
 
 export type Neighbor = typeof neighbors[number];

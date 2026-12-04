@@ -5,25 +5,23 @@ export const email = 'praneshrsm@gmail.com';
 export const profile = {
   name:'Pranesh B R',
   headline:'Full Stack Developer · MERN · AI/ML · Cloud & DevOps',
-  summary:'I’m a full stack developer and M.Sc. Software Systems student with over two years of experience building web applications, machine learning systems and cloud software. I work with MERN, Python and REST APIs, and have working knowledge of AWS, Docker and CI/CD.',
+  summary:'I’m an M.Sc. Software Systems student building full stack web apps and machine learning prototypes. My projects use MERN, Python and REST APIs. My internship experience includes full stack and software development.',
   location:'Karur, Tamil Nadu, India',
   languages:'Tamil (native) and English (professional proficiency)',
   availability:'Available immediately for on-site roles in Tamil Nadu or remote and hybrid roles across India.',
 };
 export const education = {
-  degree:'M.Sc. Software Systems', college:'Kongu Engineering College, Perundurai', cgpa:'7.12/10', dates:'2023–Present',
+  degree:'M.Sc. Software Systems', college:'Kongu Engineering College, Perundurai', cgpa:'7.18/10', dates:'2023–2028',
   coursework:'Data Structures & Algorithms, Cloud Computing, Machine Learning, Web Technologies, Software Testing and Database Management.',
   school:'Bharani Park Matriculation Higher Secondary School, Karur',
 };
 export const experience = [
-  {title:'IGBC Domain Expert & Sustainability Assessor', status:'Current', description:'Work on sustainability assessment as a domain expert for the Indian Green Building Council (IGBC).'},
-  {title:'AI Knowledge Engineer', status:'Current', description:'Also work in AI knowledge engineering.'},
-  {title:'Full Stack Developer Intern',status:'Past internship',description:'JAC MediaLand · 2026'},
+  {title:'Full Stack Developer Intern',status:'Past internship',description:'JAC MediaLand · May–November 2026'},
   {title:'Software Developer Intern',status:'Past internship',description:'Twincord'},
   {title:'Campus leadership',status:'',description:'Executive head of the department association and executive member of the Freelancer and ISTE clubs. Led group projects as project lead.'},
 ];
 
-export type Project = {id:string;title:string;stack:string;problem:string;solution:string;architecture:string;result:string;repo?:string;demo?:string;image?:string};
+export type Project = {id:string;title:string;stack:string;problem:string;solution:string;architecture:string;result:string;repo?:string;demo?:string;image?:string;imageCaption?:string;imageAlt?:string};
 export const projects:Project[] = [
   { id:'forensiq', title:'ForensIQ', stack:'React · TypeScript · Node.js · Gemini API',
     problem:'Forensic reviewers need to preserve and review DVR and NVR evidence across different vendor formats.',
@@ -34,32 +32,27 @@ export const projects:Project[] = [
     problem:'Issuing internship certificates manually makes it hard to track what was sent and verify a document later.',
     solution:'Manage intern records and certificate status in a dashboard, issue QR-verifiable certificates and export PDFs.',
     architecture:'React interface, Node.js API and MongoDB records, with PDF generation and automated Nodemailer notifications.',
-    result:'The Resume reports about 80% less processing time. The public sign-in leads to a portal that requires a Twincord account.',demo:'https://certificate-generator-three-omega.vercel.app',image:'/project-images/certificate-generator/sign-in.webp' },
+    result:'The public sign-in leads to a portal that requires a Twincord account.',demo:'https://certificate-generator-three-omega.vercel.app',image:'/project-images/certificate-generator/sign-in.webp',imageCaption:'Live portal · Public sign-in',imageAlt:'Public sign-in screen for the Certificate Generator' },
   { id:'Bouquit-shop-Website', repo:'Bouquit-shop-Website', title:'Bouquet Shop', stack:'MERN · AI chatbot',
     problem:'A florist needs a catalog customers can browse and an interface for managing orders.',
     solution:'Built a storefront with a catalog, cart, checkout, order tracking, and a GPT-powered customer support chatbot.',
     architecture:'A React storefront backed by Express and MongoDB, with an admin dashboard for inventory, orders and sales reporting.',
-    result:'Public source is available for review.' },
+    result:'Public source is available for review.',image:'/project-images/bouquet-shop/storefront.webp',imageCaption:'Storefront captured from the repository build',imageAlt:'Bouquet Shop landing page with the floral arrangement carousel' },
   { id:'rice_shop_amount_notebook', repo:'rice_shop_amount_notebook', title:'Rice Amount Calculation App', stack:'React Native · Expo · JWT · SMS',
     problem:'Paper order and collection records make daily reconciliation cumbersome.',
     solution:'Built an iOS and Android app for orders, collections, quantity calculations and daily reports.',
     architecture:'An Expo and React Native client with TypeScript, JWT authentication, SMS one-time passwords and PDF reports.',
-    result:'The Resume reports 95% fewer manual calculation errors and more than two hours saved per day on reconciliation.' },
+    result:'The repository contains the Expo app and its reporting workflow.' },
   { id:'api_downtime_anlyzes', repo:'api_downtime_anlyzes', title:'API Downtime Analyzer', stack:'Python · LSTM · Autoencoders · REST',
     problem:'Service operators need to identify abnormal API behavior early enough to investigate.',
     solution:'Collected API measurements and built a dashboard and real-time alerts for anomalies and health trends.',
     architecture:'Python monitoring services use LSTM and autoencoder models to score time-series measurements.',
-    result:'The Resume reports about 90% downtime prediction accuracy. The repository contains the source, model assets and tests.' },
+    result:'The repository contains the source, model assets and tests.' },
   { id:'sign-language-translator', title:'Sign Language Translator', stack:'TensorFlow · OpenCV · Django REST · Streamlit',
     problem:'A live video interface needs to recognize sign gestures and provide immediate feedback.',
     solution:'Built a prototype for real-time sign gesture recognition and facial emotion detection.',
     architecture:'TensorFlow and OpenCV process live video, with a Django REST backend and a Streamlit interface.',
     result:'The prototype recognizes more than 20 gestures in live video.' },
-  { id:'explainable-defect-prediction', title:'Explainable Software Defect Prediction', stack:'Python · GraphCodeBERT · SHAP · Google Colab',
-    problem:'Defect prediction models need to expose which code features contributed to their predictions.',
-    solution:'Developing an M.Sc. final project that compares GraphCodeBERT against CNN and BiLSTM baselines and uses SHAP for explanations.',
-    architecture:'Evaluation covers Java, Python and C/C++ code. The PROMISE benchmark supplies more than 7,300 Java modules alongside other datasets.',
-    result:'Evaluation is in progress.' },
 ];
 
 export function projectLink(project: Project) {
@@ -69,11 +62,17 @@ export function projectLink(project: Project) {
 }
 
 export const research = {
-  title:'Multi-Version Package Risk Aggregation with Heterogeneous Ensemble Learning for Malicious npm and PyPI Package Detection',
-  description:'IEEE-format research manuscript on detecting malicious packages using Random Forest and XGBoost ensembles and risk signals aggregated across package versions.',
+  title:'What Does a Package Risk Score Detect? Release History, File Churn, and Control Selection in npm and PyPI',
+  authors:'Pranesh B. R. and A. Vijay',
+  description:'An empirical study of how control selection, file churn and release history shape package risk scores. The study covers 615 release comparisons across 180 npm and PyPI packages.',
+  method:'A fixed random forest and boosted-tree ensemble summarizes 60 features across release histories into 240 inputs. The evaluation groups packages by name and shared feature vectors, then checks a dated holdout and ranks releases within the same held-out package.',
+  limitations:'The source collected reported cases and clean controls differently. The strict time split left no clean controls. The study does not estimate compromise probabilities or precision under normal registry prevalence.',
+  results:[
+    ['Package-disjoint ensemble',.961],['File churn and size only',.963],['Shared feature vectors grouped',.954],['Matched controls',.874],['Post-cutoff holdout',.786],
+  ] as const,
   repo:github+'/npm-and-PyPi-scanner',
 };
-export const researchProjects = projects.filter(p=>['api_downtime_anlyzes','sign-language-translator','explainable-defect-prediction'].includes(p.id));
+export const researchProjects = projects.filter(p=>['api_downtime_anlyzes','sign-language-translator'].includes(p.id));
 
 export type Credential = {id:string;title:string;issuer:string;date:string;asset:string;verify?:string;badge?:string};
 export const credentials:Credential[] = [
@@ -90,7 +89,7 @@ export const skillGroups = [
   {title:'Languages',skills:['Python','JavaScript (ES6+)','TypeScript','Java','C','C++','PHP']},
   {title:'Frontend & mobile',skills:['React','Next.js','React Native','Expo','Tailwind CSS','Bootstrap','HTML5','CSS3']},
   {title:'Backend & APIs',skills:['Node.js','Express','Django','REST APIs','JWT authentication']},
-  {title:'Databases',skills:['MongoDB','MySQL','Firebase']},
+  {title:'Databases',skills:['MongoDB','MySQL','SQL Server','Firebase']},
   {title:'Cloud & DevOps',skills:['AWS EC2','S3','RDS','Docker','Jenkins','GitHub Actions','CI/CD']},
   {title:'AI & machine learning',skills:['TensorFlow','OpenCV','LSTM','Autoencoders','Random Forest','XGBoost','GraphCodeBERT','SHAP','Gemini API','Streamlit']},
   {title:'Testing & security',skills:['Selenium (Java and Python)','API testing','Postman','Wireshark','Ethical hacking']},

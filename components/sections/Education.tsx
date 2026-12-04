@@ -19,7 +19,7 @@ const timelineItems = [
     year: '2023 – Present',
     title: 'Master of Science (Software Systems)',
     place: 'Kongu Engineering College, Perundurai',
-    desc: 'Deepening expertise in full-stack architecture, AI integration, and large-scale systems. Current CGPA: 7.12.',
+    desc: 'Deepening expertise in full-stack architecture, AI integration, and large-scale systems. Current CGPA: 7.18.',
     icon: Rocket,
     color: '#3b82f6',
     current: true,
@@ -302,7 +302,7 @@ export default function Education() {
                                 </svg>
                                 {/* Center labels */}
                                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                                  <span className="text-xl font-black text-foreground leading-none">7.12</span>
+                                  <span className="text-xl font-black text-foreground leading-none">7.18</span>
                                   <span className="text-[10px] text-muted-foreground font-semibold mt-0.5">/ 10 CGPA</span>
                                 </div>
                               </div>
