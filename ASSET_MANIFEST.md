@@ -1,4 +1,20 @@
-# Developer World asset manifest
+# Portfolio asset manifest
+
+## Engineering in Motion
+
+| Served file or source | Origin | Transfer size | Use |
+| --- | --- | ---: | --- |
+| `public/images/sculpture-mark.webp` | Original render from `components/portfolio/sculpture-engine.ts` | 47,490 B | Machined graphite plaque with beveled PR lettering, screws and a metal rim |
+| `public/images/sculpture-processor.webp` | Original render from the same procedural model source | 38,494 B | Exploded processor, with an engraved heat spreader, die, substrate and routed board |
+| `public/images/portrait-folio.webp` | Resized and encoded from the owner-provided `public/images/pranesh.jpg` | 9,592 B | Hero portrait |
+| `public/project-images/certificate-generator/sign-in.webp` | Genuine public Twincord sign-in capture | See project-image README | Laptop presentation |
+| `public/project-images/bouquet-shop/storefront.webp` | Genuine local render of the owner's Bouquet Shop repository | See project-image README | Monitor presentation |
+
+The production models are generated in the viewer from beveled Three.js geometry and share a procedural studio reflection map. They require no external GLB, HDRI, decoder, or texture download. Only the two WebP posters are needed to display the scenes. The live viewer is loaded on request, with one active canvas, on-demand frames and a lower render resolution on known software GPUs. The mockups use CSS geometry around the original screenshots. The new models and lighting are original project assets, with no new third-party asset licenses.
+
+Rebuild the posters with `node scripts/render-sculpture-posters.cjs http://localhost:3000/` against a running local build.
+
+## Developer World
 
 The reference street runs from the Southbank spawn toward the central bridge. It replaces selected characters, the foreground tree and the roadway surface. The Riverside Park dog uses the same import pipeline. Triangle counts come from the GLB primitive index accessors. Sizes describe files served by the app.
 
