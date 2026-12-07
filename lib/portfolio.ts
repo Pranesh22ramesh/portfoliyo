@@ -21,7 +21,7 @@ export const experience = [
   {title:'Campus leadership',status:'',description:'Executive head of the department association and executive member of the Freelancer and ISTE clubs. Led group projects as project lead.'},
 ];
 
-export type Project = {id:string;title:string;stack:string;problem:string;solution:string;architecture:string;result:string;repo?:string;demo?:string;image?:string;imageCaption?:string;imageAlt?:string};
+export type Project = {id:string;title:string;stack:string;problem:string;solution:string;architecture:string;result:string;repo?:string;demo?:{href:string;label:string};image?:string;imageCaption?:string;imageAlt?:string};
 export const projects:Project[] = [
   { id:'forensiq', title:'ForensIQ', stack:'React · TypeScript · Node.js · Gemini API',
     problem:'Forensic reviewers need to preserve and review DVR and NVR evidence across different vendor formats.',
@@ -32,12 +32,12 @@ export const projects:Project[] = [
     problem:'Issuing internship certificates manually makes it hard to track what was sent and verify a document later.',
     solution:'Manage intern records and certificate status in a dashboard, issue QR-verifiable certificates and export PDFs.',
     architecture:'React interface, Node.js API and MongoDB records, with PDF generation and automated Nodemailer notifications.',
-    result:'The public sign-in leads to a portal that requires a Twincord account.',demo:'https://certificate-generator-three-omega.vercel.app',image:'/project-images/certificate-generator/sign-in.webp',imageCaption:'Live portal · Public sign-in',imageAlt:'Public sign-in screen for the Certificate Generator' },
-  { id:'Bouquit-shop-Website', repo:'Bouquit-shop-Website', title:'Bouquet Shop', stack:'MERN · AI chatbot',
+    result:'The public sign-in leads to a portal that requires a Twincord account.',demo:{href:'https://certificate-generator-three-omega.vercel.app',label:'Open hosted sign-in'},image:'/project-images/certificate-generator/sign-in.webp',imageCaption:'Certificate Generator public sign-in',imageAlt:'Public sign-in screen for the Certificate Generator' },
+  { id:'Bouquit-shop-Website', repo:'Bouquit-shop-Website', title:'Bouquet Shop', stack:'React · Express · Prisma · PostgreSQL',
     problem:'A florist needs a catalog customers can browse and an interface for managing orders.',
-    solution:'Built a storefront with a catalog, cart, checkout, order tracking, and a GPT-powered customer support chatbot.',
-    architecture:'A React storefront backed by Express and MongoDB, with an admin dashboard for inventory, orders and sales reporting.',
-    result:'Public source is available for review.',image:'/project-images/bouquet-shop/storefront.webp',imageCaption:'Storefront captured from the repository build',imageAlt:'Bouquet Shop landing page with the floral arrangement carousel' },
+    solution:'Built a flower storefront with a catalog, cart, checkout, order tracking and a customer support chatbot.',
+    architecture:'The React storefront runs on an Express API with Prisma and PostgreSQL. The support chatbot uses local rules. The admin interface manages the catalog and orders.',
+    result:'The public storefront and its catalog are available to browse.',demo:{href:'https://karurflowershop.vercel.app/shop',label:'View live storefront'},image:'/project-images/bouquet-shop/storefront.webp',imageCaption:'Storefront captured from the repository build',imageAlt:'Bouquet Shop landing page with the floral arrangement carousel' },
   { id:'rice_shop_amount_notebook', repo:'rice_shop_amount_notebook', title:'Rice Amount Calculation App', stack:'React Native · Expo · JWT · SMS',
     problem:'Paper order and collection records make daily reconciliation cumbersome.',
     solution:'Built an iOS and Android app for orders, collections, quantity calculations and daily reports.',
@@ -57,7 +57,7 @@ export const projects:Project[] = [
 
 export function projectLink(project: Project) {
   return project.demo
-    ? { href: project.demo, label: 'Open hosted sign-in' }
+    ? project.demo
     : project.repo ? { href: github + '/' + project.repo, label: 'View GitHub repository' } : undefined;
 }
 

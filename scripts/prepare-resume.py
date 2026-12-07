@@ -42,7 +42,7 @@ groups = {
     ],
     "SELECTED PROJECTS": [
         "<b>ForensIQ</b> · Smart India Hackathon 2025 MVP for DVR/NVR forensic analysis. Covers more than 12 stages and supports eight vendors. Uses React, TypeScript, Node.js and Gemini, with evidence integrity checks, synchronized timelines and PDF/DOCX exports.",
-        "<b>Bouquet Shop</b> · MERN storefront with catalog, checkout and order tracking. Added a GPT-powered support chatbot and a dashboard for inventory, orders and sales.",
+        "<b>Bouquet Shop</b> · React storefront with catalog, checkout and order tracking. Uses Express, Prisma and PostgreSQL, with a rule-based support chatbot and admin tools.",
         "<b>Certificate Generator</b> · MERN platform for intern records, QR verification, PDF certificates and automated email with Nodemailer.",
     ],
     "ADDITIONAL PROJECTS": [

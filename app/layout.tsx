@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({children}:{children:React.ReactNode}) {
   return <html lang="en" suppressHydrationWarning><body className="font-sans bg-background text-foreground">
-    <script dangerouslySetInnerHTML={{__html:"try{if(localStorage.getItem('portfolio-color-scheme')==='dark')document.documentElement.dataset.folioTheme='dark'}catch(e){}"}}/>
+    <script dangerouslySetInnerHTML={{__html:"try{const theme=localStorage.getItem('portfolio-color-scheme');if(theme==='dark'||theme==='light')document.documentElement.dataset.folioTheme=theme}catch(e){}"}}/>
     {children}
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({
       '@context':'https://schema.org','@type':'Person',name:profile.name,alternateName:'Pranesh Ramesh',url:site,

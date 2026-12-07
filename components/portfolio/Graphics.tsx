@@ -1,40 +1,47 @@
 import { projects } from '@/lib/portfolio';
 
-const diagrams:Record<string,{eyebrow:string;nodes:string[];note:string;accent:number}>={
-  forensiq:{eyebrow:'EVIDENCE REVIEW / SIH 2025',nodes:['INTAKE','INTEGRITY','ANALYSIS','REPORT'],note:'DVR / NVR · MULTI-VENDOR',accent:1},
-  api_downtime_anlyzes:{eyebrow:'OBSERVABILITY / MODEL FLOW',nodes:['PROBE','FEATURES','ANOMALY','ALERT'],note:'TIME-SERIES · LSTM / AUTOENCODER',accent:2},
-  rice_shop_amount_notebook:{eyebrow:'FIELD OPERATIONS / MOBILE',nodes:['ORDER','COLLECT','RECONCILE','REPORT'],note:'EXPO · JWT · DAILY TOTALS',accent:3},
-  'sign-language-translator':{eyebrow:'LIVE INFERENCE / PROTOTYPE',nodes:['CAPTURE','VISION','INFERENCE','FEEDBACK'],note:'OPENCV · TENSORFLOW · DJANGO',accent:2},
+const diagrams: Record<string, { nodes: string[]; accent: number }> = {
+  forensiq: { nodes: ['Intake', 'Integrity', 'Analysis', 'Report'], accent: 1 },
+  api_downtime_anlyzes: { nodes: ['Probe', 'Features', 'Anomaly', 'Alert'], accent: 2 },
+  rice_shop_amount_notebook: { nodes: ['Order', 'Collect', 'Reconcile', 'Report'], accent: 3 },
+  'sign-language-translator': { nodes: ['Capture', 'Vision', 'Inference', 'Feedback'], accent: 2 },
 };
 
-export function ProjectDiagram({id}:{id:string}){
-  const project=projects.find(p=>p.id===id);
-  const diagram=diagrams[id]??diagrams.forensiq;
-  return <svg className="project-diagram" viewBox="0 0 760 440" role="img" aria-label={`Original architecture illustration for ${project?.title??'project'}: ${diagram.nodes.join(' to ')}`}>
-    <defs><pattern id={`grid-${id}`} width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0v20" fill="none" stroke="currentColor" strokeOpacity=".1" strokeWidth=".6"/></pattern><marker id={`arrow-${id}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#ef5136"/></marker></defs>
-    <path d="M18 18H742V422H18z" fill={`url(#grid-${id})`}/>
-    <text x="42" y="55" className="diagram-label">{diagram.eyebrow}</text>
-    <text x="718" y="55" className="diagram-label" textAnchor="end">PR / 0{diagram.accent}</text>
-    <path d="M66 207H694" className="diagram-path" markerEnd={`url(#arrow-${id})`}/>
-    {diagram.nodes.map((node,index)=>{
-      const x=82+index*198;
-      const active=index===diagram.accent%diagram.nodes.length;
-      return <g key={node} className={active?'diagram-node diagram-node-active':'diagram-node'} transform={`translate(${x} 207)`}>
-        <circle r="43"/><circle r="31" className="diagram-node-inner"/><path d="M-10 0h20M0-10v20" className="diagram-plus"/>
-        <text x="0" y="77" textAnchor="middle" className="diagram-step">0{index+1} / {node}</text>
-      </g>;
-    })}
-    <path d="M42 352H718M42 361H180M584 361H718" className="diagram-rule"/>
-    <text x="42" y="397" className="diagram-label">{diagram.note}</text>
-    <text x="718" y="397" textAnchor="end" className="diagram-label">A SYSTEMS VIEW</text>
-  </svg>;
+export function ProjectDiagram({ id }: { id: string }) {
+  const project = projects.find(item => item.id === id);
+  const diagram = diagrams[id] ?? diagrams.forensiq;
+  const nodes = [103, 288, 472, 657];
+
+  return (
+    <svg className="project-diagram" viewBox="0 0 760 428" role="img" aria-label={'Architecture illustration for ' + (project?.title ?? 'project') + ': ' + diagram.nodes.join(' to ')}>
+      <defs>
+        <pattern id={'grid-' + id} width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M32 0H0v32" fill="none" stroke="currentColor" strokeOpacity=".11" />
+        </pattern>
+        <marker id={'arrow-' + id} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 0 10 5 0 10z" fill="#caed93" />
+        </marker>
+      </defs>
+      <rect x="22" y="22" width="716" height="384" fill={'url(#grid-' + id + ')'} />
+      <path d="M22 54V22h32m652 0h32v32M22 374v32h32m652 0h32v-32" className="diagram-rule" />
+      {diagram.nodes.map((node, index) => (
+        <g key={node} className={index === diagram.accent ? 'diagram-node diagram-node-active' : 'diagram-node'} transform={'translate(' + nodes[index] + ' 193)'}>
+          {index < diagram.nodes.length - 1 && <path d="M47 0h85" className="diagram-path" markerEnd={'url(#arrow-' + id + ')'} />}
+          <circle r="44" />
+          <circle r="31" className="diagram-node-inner" />
+          <path d="M-9 0h18M0-9v18" className="diagram-plus" />
+          <text y="91" textAnchor="middle" className="diagram-step">{node}</text>
+        </g>
+      ))}
+    </svg>
+  );
 }
 
 export function ResearchDiagram(){
   return <svg className="research-diagram" viewBox="0 0 620 360" role="img" aria-labelledby="research-flow-title research-flow-description">
     <title id="research-flow-title">Package risk study evaluation flow</title>
     <desc id="research-flow-description">Release comparisons are described by 60 features, assembled into 240 package inputs, and scored with a fixed random forest and boosted-tree ensemble. Package-grouped and dated holdout protocols evaluate generalization.</desc>
-    <defs><marker id="research-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#ef5136"/></marker></defs>
+    <defs><marker id="research-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs>
     <path d="M72 95H548M72 173H548M72 251H548" stroke="currentColor" strokeOpacity=".1"/>
     <text x="28" y="54" className="research-number">01</text><text x="28" y="132" className="research-number">02</text><text x="28" y="210" className="research-number">03</text><text x="28" y="288" className="research-number">04</text>
     <g className="research-step"><rect x="72" y="34" width="145" height="42"/><text x="144" y="60" textAnchor="middle">RELEASE PAIRS</text><path d="M217 55H273" markerEnd="url(#research-arrow)"/></g>

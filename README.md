@@ -1,6 +1,6 @@
-# Developer World
+# Pranesh B R · Portfolio
 
-Pranesh Ramesh’s software portfolio in an explorable Three.js town. The homepage also serves Recruiter Mode as HTML, with searchable sections and shareable project and credential pages.
+The arcade-themed homepage follows Pranesh’s education, internships, projects, technical skills, research, and credentials. The chapter links support direct navigation, and every project has a shareable case study. Developer World is available at `/world`.
 
 ## Run locally
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Drive with WASD or the arrow keys. Use Space to brake, F to enter or exit, E to interact, M to open the map, R to reset the vehicle, and Escape for settings. Touch screens get a joystick and action buttons. Recruiter Mode is available at `/#recruiter`.
+Drive with WASD or the arrow keys. Use Space to brake, F to enter or exit, E to interact, M to open the map, R to reset the vehicle, and Escape for settings. Touch screens get a joystick and action buttons.
 
 ## Build and verify
 
@@ -31,7 +31,7 @@ The default Vercel Next.js preset builds this app. The contact link uses the vis
 
 - `lib/portfolio.ts` contains projects, skills, links and credentials.
 - `lib/city.ts` contains the city layout and destinations. `components/city` contains original procedural models, game logic and audio.
-- Certificate artwork belongs to its respective issuers. Published previews come from the supplied documents. The project screenshot comes from the public Twincord portal.
+- Certificate artwork belongs to its respective issuers. Published previews come from the supplied documents. The homepage uses a public Twincord sign-in capture and a Bouquet Shop capture from the local source build.
 - `scripts/prepare-resume.py` generates the public résumé. It requires Python with ReportLab. Keep source documents with residential details and private offer letters outside `public`.
 
 Verification, measurements and known limits are tracked in `PROGRESS.md`.
