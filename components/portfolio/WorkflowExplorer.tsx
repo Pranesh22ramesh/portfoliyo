@@ -29,9 +29,9 @@ const workflows = [
 
 export function WorkflowExplorer() {
   return (
-    <section id="workflows" className="workflow-explorer" aria-labelledby="workflow-heading">
+    <div className="workflow-explorer">
       <div className="workflow-intro" data-folio-reveal>
-        <h3 id="workflow-heading">Follow the workflow</h3>
+        <h2 id="workflows-title">Follow the workflow</h2>
         <p>Choose a project to see what happens between the first input and the result.</p>
       </div>
 
@@ -70,6 +70,6 @@ export function WorkflowExplorer() {
           );
         })}
       </fieldset>
-    </section>
+    </div>
   );
 }

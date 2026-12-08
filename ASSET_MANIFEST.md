@@ -8,7 +8,8 @@
 | `public/journey/karur-rooftops-mobile.webp` | Cropped from the original rooftop scene | Opening panorama on phones |
 | `public/journey/campus-at-dawn.webp` | Original scene generated with the built-in image tool | Education and experience checkpoint |
 | `public/journey/software-lab.webp` | Original scene generated with the built-in image tool | Selected work checkpoint |
-| `components/portfolio/ArcadeJourney.tsx` | Original pixel SVG | Scroll-responsive avatar |
+| `public/journey/research-observatory.webp` | Original scene generated with the built-in image tool | Research checkpoint |
+| `public/journey/runner-sprite.webp` | Five raster poses composed from the original portfolio avatar | Idle pose and four running frames |
 | `public/fonts/silkscreen-bold.woff2` | [Silkscreen](https://fonts.google.com/specimen/Silkscreen), packaged with its SIL Open Font License | Display type |
 
 The scenes were generated with the following prompts, then compressed to WebP.
@@ -24,6 +25,10 @@ The scenes were generated with the following prompts, then compressed to WebP.
 ### Software lab
 
 > Asset type: original widescreen 16-bit pixel landscape for a portfolio chapter about software projects. A nighttime campus electronics and software lab imagined as a side-on arcade scene. Right half with a warm desk lamp over an engineering workbench, original gray and teal CRT monitors with abstract green horizontal lines, drawers of electronics, soldering tools, shelves with a few chunky mauve equipment silhouettes, rich 1990s pixel art, selective dithering, steps on all outlines. A big industrial window on the right shows the hazy violet roofs and low hills of a South Indian textile town at dusk. Horizontal composition with a row of work surfaces, straight upper edges and subtle stepped architecture. Leave left half dark violet and calm for an HTML title overlaid later, with soft shadows and no bright focal point there. Deep midnight aubergine and slate-violet, warm amber and lime green light. Cohesive, carefully hand-pixeled, rich lighting, high resolution, wide 16:9. Scene only, no human, no text, no words, no UI, no logos, no symbols pretending to be letters, no watermark.
+
+### Research observatory
+
+> Use case: stylized-concept. Asset type: full-bleed scenery for the research checkpoint in an original personal portfolio that scrolls like a 16-bit platform game. Draw a South Indian hilltop research observatory at blue hour, seen from the side as a continuous walkable scene. A modest observatory dome with a large angled telescope and a small analog computer station with glowing teal screens occupy the right third. Stepped blue silhouettes of the Western Ghats and scattered house lights in a quiet Tamil Nadu valley behind it. A dark courtyard and low warm stone parapet run along the bottom edge. Use crisp, visibly square hand-placed pixel clusters, restrained 1990s dithering, dark indigo and aubergine with deep teal, lilac and amber highlights. Original artwork throughout. Wide landscape framing, with identifiable architecture and teal lighting on the edges because a real HTML information card will cover much of the center. Use clear stepped silhouettes and selective detail so the image still reads on a narrow crop. Scenery only, no characters, no words, no letters or logos, no legible monitor content, no user interface, no borders, no watermark.
 
 ## Portfolio images and archived Engineering in Motion assets
 

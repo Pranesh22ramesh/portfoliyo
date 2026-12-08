@@ -1,19 +1,30 @@
 import Image from 'next/image';
-import { ArrowDownRight, ArrowUpRight, ChevronDown } from 'lucide-react';
-import { additionalTraining, awards, education, experience, github, projects, research, skillGroups, type Project } from '@/lib/portfolio';
+import { ArrowDownRight, ArrowUpRight, ChevronDown, Download, Github, Linkedin } from 'lucide-react';
+import {
+  additionalTraining, awards, education, email, experience, github, linkedin, profile, projects, research,
+  skillGroups, type Project,
+} from '@/lib/portfolio';
 import { caseStudies } from '@/lib/project-case-studies';
-import { Checkpoint } from './ArcadeJourney';
+import { JourneyStop } from './ArcadeJourney';
 import { CredentialGallery } from './Controls';
 import { ProjectDiagram, ResearchDiagram } from './Graphics';
 import { WorkflowExplorer } from './WorkflowExplorer';
 
 const featured = projects.find(project => project.id === 'Certificate_Generator')!;
-const highlighted = projects.filter(project => project.id === 'forensiq' || project.id === 'Bouquit-shop-Website');
-const more = projects.filter(project => project !== featured && !highlighted.includes(project));
+const selected = [featured, ...projects.filter(project => project !== featured)];
 
 function ProjectArtwork({ project }: { project: Project }) {
+  if (!project.image && project.id !== 'forensiq') {
+    return (
+      <div className="trail-project-flow">
+        <h3>How it works</h3>
+        <ol>{caseStudies[project.id].flow.map(step => <li key={step}>{step}</li>)}</ol>
+      </div>
+    );
+  }
+
   return (
-    <figure className={'project-artwork' + (project.image ? ' has-screenshot' : '')} data-folio-reveal="media">
+    <figure className="project-artwork trail-project-artwork">
       <div className="project-media">
         {project.image ? (
           <Image src={project.image} alt={project.imageAlt ?? project.title} width={project === featured ? 1000 : 1100} height={project === featured ? 644 : 703} />
@@ -25,152 +36,131 @@ function ProjectArtwork({ project }: { project: Project }) {
 }
 
 function ProjectActions({ project }: { project: Project }) {
-  const live = project.demo;
   return (
     <div className="folio-actions project-actions">
-      <a className="folio-text-link" href={'/projects/' + project.id} aria-label={'Case study: ' + project.title}>Case study <ArrowUpRight size={16} aria-hidden="true" /></a>
-      {live && <a className="folio-text-link" href={live.href}>{live.label} <ArrowUpRight size={16} aria-hidden="true" /></a>}
+      <a className="folio-button" href={'/projects/' + project.id} aria-label={'Case study: ' + project.title}>Case study <ArrowUpRight size={16} aria-hidden="true" /></a>
+      {project.demo && <a className="folio-text-link" href={project.demo.href}>{project.demo.label} <ArrowUpRight size={16} aria-hidden="true" /></a>}
       {project.repo && <a className="folio-text-link" href={github + '/' + project.repo} aria-label={'GitHub source for ' + project.title}>GitHub <ArrowUpRight size={16} aria-hidden="true" /></a>}
+      {project === featured && <a className="folio-text-link" href="#workflows">Project workflows <ArrowDownRight size={16} aria-hidden="true" /></a>}
     </div>
   );
 }
 
 export function Projects() {
   return (
-    <section id="work" className="folio-section folio-wrap" aria-labelledby="work-title" data-journey-chapter>
-      <div className="portfolio-heading chapter-scene work-chapter-header" data-folio-reveal>
-        <Image src="/journey/software-lab.webp" alt="" fill sizes="(max-width: 700px) 94vw, 1216px" />
-        <div className="work-chapter-copy">
-          <Checkpoint chapter="work" />
-          <h2 id="work-title">Selected work</h2>
-          <a className="folio-text-link work-flow-shortcut" href="#workflows">Explore project workflows <ArrowDownRight size={17} aria-hidden="true" /></a>
-        </div>
-      </div>
-      <article className="featured-project">
-        <div className="featured-copy">
-          <p className="folio-eyebrow">Twincord · Internship project</p>
-          <h3>{featured.title}</h3>
-          <p>{featured.solution}</p>
-          <p className="project-stack">{featured.stack}</p>
-          <ProjectActions project={featured} />
-          <p className="access-note">Public sign-in. The dashboard requires a Twincord account.</p>
-        </div>
-        <ProjectArtwork project={featured} />
-      </article>
-
-      <div className="work-pair">
-        {highlighted.map(project => (
-          <article className="work-card" key={project.id}>
-            <ProjectArtwork project={project} />
-            <div className="work-card-copy">
-              <p className="folio-eyebrow">{project.id === 'forensiq' ? 'Smart India Hackathon 2025 · MVP' : 'E-commerce · Hosted storefront'}</p>
-              <h3>{project.title}</h3>
-              <p>{project.solution}</p>
-              <p className="project-stack">{project.stack}</p>
-              <ProjectActions project={project} />
-            </div>
-          </article>
-        ))}
-      </div>
-
-      <WorkflowExplorer />
-
-      <h3 className="more-projects-title">More projects</h3>
-      <div className="more-projects">
-        {more.map(project => (
-          <article className="project-row" key={project.id}>
-            <div className="project-row-copy">
-              <p className="folio-eyebrow">{caseStudies[project.id].stage}</p>
-              <h4>{project.title}</h4>
-              <p>{project.solution}</p>
-              <p className="project-stack">{project.stack}</p>
-            </div>
-            <ProjectActions project={project} />
-          </article>
-        ))}
-      </div>
-    </section>
+    <>
+      {selected.map(project => {
+        const id = project === featured ? 'work' : 'work-' + project.id;
+        return (
+          <JourneyStop key={id} id={id} chapter="work" label={project.title} scene="software-lab">
+            <article className="trail-panel trail-panel-split">
+              <div className="trail-copy">
+                <p className="folio-eyebrow">Selected work · {caseStudies[project.id].stage}</p>
+                <h2 id={id + '-title'}>{project.title}</h2>
+                <p className="trail-summary">{project.solution}</p>
+                <p className="project-stack">{project.stack}</p>
+                <ProjectActions project={project} />
+                {project === featured && <p className="access-note">The dashboard requires a Twincord account.</p>}
+              </div>
+              <ProjectArtwork project={project} />
+            </article>
+          </JourneyStop>
+        );
+      })}
+      <JourneyStop id="workflows" chapter="work" label="Project workflows" scene="software-lab">
+        <div className="trail-panel trail-panel-wide"><WorkflowExplorer /></div>
+      </JourneyStop>
+    </>
   );
 }
-
 export function Career() {
   return (
-    <section id="experience" className="folio-section career-section" aria-labelledby="experience-title" data-journey-chapter>
-      <div className="folio-wrap">
-        <div className="portfolio-heading chapter-scene journey-heading" data-folio-reveal>
-          <Image src="/journey/campus-at-dawn.webp" alt="" fill sizes="(max-width: 700px) 94vw, 1216px" />
-          <div>
-            <Checkpoint chapter="experience" />
+    <>
+      <JourneyStop id="experience" chapter="experience" label="Education" scene="campus-at-dawn">
+        <div className="trail-panel trail-panel-split trail-education" id="about">
+          <div className="trail-copy">
+            <p className="folio-eyebrow">Karur to Kongu Engineering College</p>
             <h2 id="experience-title">Experience <span>&amp; education</span></h2>
-            <p>After finishing school in Karur, I joined Kongu Engineering College. My internships at Twincord and JAC MediaLand gave me experience building full stack software.</p>
+            <div className="trail-degree">
+              <h3>{education.degree}</h3>
+              <p>{education.college}</p>
+              <p className="trail-data">{education.dates} <span>·</span> {education.cgpa} CGPA</p>
+              <p>{education.coursework}</p>
+              <p className="school-note">Higher Secondary Certificate, {education.school}, 2023</p>
+            </div>
           </div>
-          <figure className="journey-profile">
-            <Image src="/images/portrait-folio.webp" width={682} height={1024} alt="Portrait of Pranesh B R" sizes="(max-width: 600px) 91px, 124px" />
+          <figure className="trail-portrait">
+            <Image src="/images/portrait-folio.webp" width={682} height={1024} alt="Portrait of Pranesh B R" sizes="(max-width: 680px) 90px, 225px" />
           </figure>
         </div>
-        <div id="about" className="career-grid">
-          <div className="folio-education">
-            <p className="folio-eyebrow">{education.dates} · Integrated degree</p>
-            <h3>{education.degree}</h3>
-            <p>{education.college}</p>
-            <p className="education-score"><strong>{education.cgpa}</strong> CGPA</p>
-            <p>{education.coursework}</p>
-            <p className="school-note">Higher Secondary Certificate, {education.school}, 2023</p>
-          </div>
-          <div className="folio-timeline">
+      </JourneyStop>
+      <JourneyStop id="internships" chapter="experience" label="Internships" scene="campus-at-dawn">
+        <div className="trail-panel">
+          <p className="folio-eyebrow">Experience</p>
+          <h2 id="internships-title">Internships</h2>
+          <div className="trail-internships folio-timeline">
             <article>
               <p className="folio-eyebrow">May–November 2026</p>
               <h3>{experience[0].title}</h3>
-              <p className="timeline-company">JAC MediaLand</p>
+              <p>JAC MediaLand</p>
             </article>
             <article>
               <p className="folio-eyebrow">Completed internship</p>
               <h3>{experience[1].title}</h3>
-              <p className="timeline-company">Twincord</p>
+              <p>Twincord</p>
               <p>Worked on the intern-record and certificate verification workflow.</p>
               <a className="folio-text-link" href="/projects/Certificate_Generator">Certificate Generator case study <ArrowUpRight size={16} aria-hidden="true" /></a>
             </article>
           </div>
         </div>
-      </div>
-    </section>
+      </JourneyStop>
+    </>
   );
 }
 
 export function Skills() {
-  return (
-    <section id="skills" className="folio-section folio-wrap skills-section" aria-labelledby="skills-title" data-journey-chapter>
-      <div className="portfolio-heading" data-folio-reveal>
-        <Checkpoint chapter="skills" />
-        <h2 id="skills-title">Technical skills</h2>
+  const stages = [
+    { id: 'skills', title: 'Technical skills', groups: skillGroups.slice(0, 4) },
+    { id: 'tools', title: 'Tools & methods', groups: skillGroups.slice(4) },
+  ];
+
+  return stages.map(({ id, title, groups }) => (
+    <JourneyStop key={id} id={id} chapter="skills" label={title} scene="software-lab">
+      <div className="trail-panel">
+        <p className="folio-eyebrow">Toolkit</p>
+        <h2 id={id + '-title'}>{title}</h2>
+        <dl className="skills-grid trail-skills">
+          {groups.map(({ title, skills }) => (
+            <div key={title}><dt>{title}</dt><dd>{skills.join(', ')}</dd></div>
+          ))}
+        </dl>
       </div>
-      <dl className="skills-grid">
-        {skillGroups.map(({ title, skills }) => (
-          <div key={title}><dt>{title}</dt><dd>{skills.join(', ')}</dd></div>
-        ))}
-      </dl>
-    </section>
-  );
+    </JourneyStop>
+  ));
 }
 
 export function Research() {
   return (
-    <section id="research" className="folio-section research-section" aria-labelledby="research-title" data-journey-chapter>
-      <div className="folio-wrap">
-        <div className="portfolio-heading" data-folio-reveal>
-          <Checkpoint chapter="research" />
+    <>
+      <JourneyStop id="research" chapter="research" label="Research" scene="research-observatory">
+        <div className="trail-panel">
+          <p className="folio-eyebrow">Software supply chain · Manuscript</p>
           <h2 id="research-title">Research</h2>
-        </div>
-        <article className="research-layout">
-          <div className="research-intro">
-            <p className="folio-eyebrow">Software supply chain · Manuscript</p>
-            <h3>{research.title}</h3>
-            <p className="research-byline">{research.authors}</p>
-            <p>{research.description}</p>
+          <h3 className="trail-paper-title">{research.title}</h3>
+          <p className="research-byline">{research.authors}</p>
+          <p className="trail-summary">{research.description}</p>
+          <div className="folio-actions">
+            <a className="folio-button" href="#research-results">View the results <ArrowUpRight size={16} aria-hidden="true" /></a>
             <a className="folio-text-link" href={research.repo}>Earlier implementation on GitHub <ArrowUpRight size={16} aria-hidden="true" /></a>
           </div>
-          <div className="research-evidence" data-folio-reveal="chart">
-            <h4>Evaluation <span>ROC-AUC · 0–1</span></h4>
+        </div>
+      </JourneyStop>
+      <JourneyStop id="research-results" chapter="research" label="Research results" scene="research-observatory">
+        <div className="trail-panel trail-panel-wide">
+          <p className="folio-eyebrow">Package risk study</p>
+          <h2 id="research-results-title">Research results</h2>
+          <div className="research-evidence">
+            <h3>Evaluation <span>ROC-AUC · 0–1</span></h3>
             <dl>
               {research.results.map(([label, value]) => (
                 <div className="research-result" key={label}>
@@ -187,29 +177,53 @@ export function Research() {
           <details className="research-method">
             <summary>Method and limitations <ChevronDown size={18} aria-hidden="true" /></summary>
             <div className="research-method-body">
-              <div><p>{research.method}</p><h4>Limitations</h4><p>{research.limitations}</p></div>
+              <div><p>{research.method}</p><h3>Limitations</h3><p>{research.limitations}</p></div>
               <ResearchDiagram />
             </div>
           </details>
-        </article>
-      </div>
-    </section>
+        </div>
+      </JourneyStop>
+    </>
   );
 }
 
 export function Recognition() {
   return (
-    <section id="credentials" className="folio-section folio-wrap" aria-labelledby="credential-title" data-journey-chapter>
-      <div className="portfolio-heading" data-folio-reveal>
-        <Checkpoint chapter="credentials" />
-        <h2 id="credential-title">Credentials &amp; recognition</h2>
+    <>
+      <JourneyStop id="credentials" chapter="credentials" label="Credentials" scene="campus-at-dawn">
+        <div className="trail-panel trail-panel-wide">
+          <h2 id="credentials-title">Credentials</h2>
+          <CredentialGallery />
+        </div>
+      </JourneyStop>
+      <JourneyStop id="achievements" chapter="credentials" label="Achievements" scene="campus-at-dawn">
+        <div className="trail-panel trail-panel-wide">
+          <h2 id="achievements-title">Achievements &amp; leadership</h2>
+          <div className="recognition-grid">
+            <div><h3>Achievements</h3><ul>{awards.map(item => <li key={item}>{item}</li>)}</ul></div>
+            <div><h3>Campus leadership</h3><p>{experience[2].description}</p></div>
+          </div>
+          <p className="folio-training"><strong>Additional training</strong> {additionalTraining.map(course => course.title + ', ' + course.provider + ' (' + course.year + ')').join(' · ')}</p>
+        </div>
+      </JourneyStop>
+    </>
+  );
+}
+
+export function Contact() {
+  return (
+    <JourneyStop id="contact" chapter="contact" label="Contact" scene="karur-rooftops">
+      <div className="trail-panel trail-contact">
+        <p className="folio-eyebrow">Karur, Tamil Nadu</p>
+        <h2 id="contact-title">Get in touch</h2>
+        <a className="footer-email" href={'mailto:' + email}>{email} <ArrowUpRight size={21} aria-hidden="true" /></a>
+        <p className="trail-summary">{profile.availability}</p>
+        <div className="folio-actions">
+          <a className="folio-text-link" href={github}><Github size={16} aria-hidden="true" /> GitHub</a>
+          <a className="folio-text-link" href={linkedin}><Linkedin size={16} aria-hidden="true" /> LinkedIn</a>
+          <a className="folio-text-link" href="/resume.pdf" download><Download size={16} aria-hidden="true" /> Résumé</a>
+        </div>
       </div>
-      <CredentialGallery />
-      <p className="folio-training"><strong>Additional training</strong> {additionalTraining.map(course => course.title + ', ' + course.provider + ' (' + course.year + ')').join(' · ')}</p>
-      <div id="achievements" className="recognition-grid">
-        <div><h3>Achievements</h3><ul>{awards.map(item => <li key={item}>{item}</li>)}</ul></div>
-        <div><h3>Campus leadership</h3><p>{experience[2].description}</p></div>
-      </div>
-    </section>
+    </JourneyStop>
   );
 }

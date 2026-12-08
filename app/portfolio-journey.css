@@ -1,38 +1,42 @@
-/* Illustrated scenes and chapter navigation for the homepage. */
-.folio-scroll-progress { display: none; }
+/* Illustrated journey. The same content reads top to bottom before the trail is enabled. */
+.trail {
+  --trail-step: clamp(240px, 53dvh, 430px);
+  --trail-hud-height: 61px;
+  --trail-floor-height: 23px;
+  --trail-clearance: 183px;
+}
 
-.arcade-hero, .chapter-scene {
+.folio-scroll-progress, .trail-ground, .trail-hud, .trail-scroll-hint, .trail-beacon { display: none; }
+.trail-window, .trail-stop, .arcade-hero { position: relative; }
+.trail-stop, .arcade-hero { isolation: isolate; }
+.trail-stop { background: #201530; }
+.trail-track > [data-trail-panel]:focus { outline: none; }
+
+.arcade-hero {
   --paper: #100b1c;
   --surface: #1a142a;
   --ink: #fff5ed;
   --muted: #e0d3e5;
   --accent: #c3f580;
   --amber: #ffd396;
-  --rule: #766285;
   color: var(--ink);
+  overflow: clip;
   background: #1b1031;
 }
 
-.arcade-hero {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  border-bottom: 1px solid #604472;
-}
-
-.arcade-hero-scene {
+.arcade-hero-scene, .trail-stop > .trail-scene {
   position: absolute;
   z-index: -3;
-  inset: 0 -3% 0 -1%;
+  inset: 0;
   pointer-events: none;
 }
 
-.arcade-hero-scene img, .chapter-scene > img {
+.arcade-hero-scene img, .trail-stop .trail-scene {
   object-fit: cover;
-  object-position: right 75%;
+  object-position: right 72%;
 }
 
-.arcade-hero::before, .arcade-hero::after, .chapter-scene::before {
+.arcade-hero::before, .arcade-hero::after, .trail-stop::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -42,43 +46,30 @@
 .arcade-hero::before {
   z-index: -2;
   background:
-    linear-gradient(90deg, #100b1cf7 0%, #120b20dd 24%, #170b26aa 43%, #190b280e 71%),
-    linear-gradient(180deg, #110c1a38, transparent 61%, #100b1ca6);
+    linear-gradient(90deg, #100b1cf7 0%, #120b20e8 23%, #170b2690 46%, #190b2815 72%),
+    linear-gradient(180deg, #110c1a14, transparent 63%, #100b1cbd);
 }
 
 .arcade-hero::after {
   z-index: -1;
-  opacity: .22;
-  background: repeating-linear-gradient(180deg, transparent 0 3px, #110a2785 3px 4px);
+  background: repeating-linear-gradient(180deg, transparent 0 3px, #110a2721 3px 4px);
 }
 
 .arcade-hero-inner {
   position: relative;
   display: grid;
   align-content: center;
-  min-height: clamp(620px, calc(100svh - 123px), 820px);
-  padding-block: 64px 118px;
+  min-height: clamp(570px, calc(100svh - 110px), 820px);
+  padding-block: 55px 105px;
 }
 
-.hero-copy {
-  position: relative;
-  z-index: 2;
-  width: min(100%, 600px);
-}
-
-.hero-status { display: flex; gap: 10px; align-items: center; }
-.hero-status i {
-  flex: 0 0 8px;
-  width: 8px;
-  height: 8px;
-  background: var(--accent);
-  box-shadow: 0 0 12px #c3f58062;
-}
-.arcade-hero .hero-status { color: var(--amber); }
+.hero-copy { width: min(100%, 625px); }
+.arcade-hero .hero-status { display: flex; align-items: center; gap: 10px; color: var(--amber); }
+.hero-status i { flex: 0 0 8px; height: 8px; background: var(--accent); box-shadow: 0 0 12px #c3f58062; }
 
 .hero-copy h1 {
-  margin: 17px 0 15px -.05em;
-  font: 700 clamp(3.4rem, 7.35vw, 7.2rem)/.83 var(--display-font);
+  margin: 18px 0 15px -.05em;
+  font: 700 clamp(3.4rem, 7.25vw, 7.1rem)/.84 var(--display-font);
   letter-spacing: -.08em;
   text-shadow: 4px 5px 0 #130b207a;
 }
@@ -91,42 +82,29 @@
 }
 
 .hero-role {
-  color: var(--ink);
-  font: 700 clamp(1.18rem, 2.15vw, 1.64rem)/1.25 "Cascadia Mono", Consolas, monospace;
+  font: 700 clamp(1.16rem, 2.15vw, 1.64rem)/1.25 "Cascadia Mono", Consolas, monospace;
   letter-spacing: -.03em;
 }
-.hero-lede { max-width: 42ch; margin-top: 15px; color: var(--muted); font-size: clamp(.98rem, 1.44vw, 1.14rem); }
-.arcade-hero .folio-actions { gap: 10px 22px; margin-top: 24px; }
-.arcade-hero .folio-button { min-height: 49px; box-shadow: 4px 4px 0 #90b35bb0; }
-.arcade-hero .folio-button:hover { box-shadow: 4px 4px 0 var(--accent); }
 
-.arcade-location {
-  position: absolute;
-  z-index: 1;
-  inset: auto auto 26px 0;
-  display: flex;
+.hero-lede { max-width: 43ch; margin-top: 13px; color: var(--muted); font-size: clamp(.97rem, 1.42vw, 1.14rem); }
+.arcade-hero .folio-actions { gap: 8px 20px; margin-top: 22px; }
+.arcade-hero .folio-button { box-shadow: 4px 4px 0 #90b35b77; }
+.arcade-hero .folio-button:hover svg { transform: translateX(3px); }
+
+.arcade-location, .trail-scroll-hint {
   align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border: 1px solid #b9a5cb60;
+  gap: 7px;
+  padding: 5px 8px;
+  border: 1px solid #baa1ce65;
+  background: #180e29de;
   color: var(--ink);
-  background: #180e29d9;
-  font: 700 .73rem/1.32 "Cascadia Mono", Consolas, monospace;
-}
-.arcade-location svg { color: var(--amber); }
-
-.arcade-walker {
-  position: absolute;
-  z-index: 1;
-  inset: auto auto clamp(65px, 10.2%, 96px) 65%;
-  width: clamp(63px, 7.6vw, 110px);
-  height: auto;
-  overflow: visible;
-  pointer-events: none;
-  filter: drop-shadow(3px 3px 0 #140a22a0);
+  font: 700 .72rem/1.42 "Cascadia Mono", Consolas, monospace;
 }
 
-.journey-map { padding-block: 15px 20px; }
+.arcade-location { display: inline-flex; margin-top: 15px; }
+.arcade-location svg, .trail-scroll-hint svg { color: var(--amber); }
+
+.journey-map { padding-block: 14px; }
 .journey-map ol {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -138,167 +116,414 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-height: 59px;
-  padding: 7px 9px;
+  gap: 8px;
+  min-height: 49px;
+  padding: 6px;
   color: var(--muted);
-  font-size: .85rem;
+  font-size: .84rem;
   font-weight: 700;
   text-align: center;
 }
 .journey-map a:hover, .journey-map a[aria-current="location"] { background: var(--feature); color: var(--ink); }
 .journey-map a[aria-current="location"] { box-shadow: inset 0 -2px 0 var(--accent); }
 .journey-map a:focus-visible { outline-offset: -4px; }
-.journey-map-number { color: var(--accent); font: 700 .75rem/1 var(--display-font); }
+.journey-map-number { color: var(--accent); font: 700 .72rem/1 var(--display-font); }
 
-.portfolio-heading .checkpoint-label, .footer-layout .checkpoint-label {
-  margin-bottom: 9px;
-  color: var(--amber);
-  font: 700 .73rem/1.4 var(--display-font);
+.trail-stop::before {
+  z-index: -2;
+  background: linear-gradient(90deg, #130c20cb, #20102b58 50%, #170e28a8), linear-gradient(0deg, #150c23d9, transparent 61%);
+}
+.trail-stop[data-trail-scene="campus-at-dawn"] .trail-scene { object-position: 65% 55%; }
+.trail-stop[data-trail-scene="software-lab"] .trail-scene { object-position: 82% 55%; }
+.trail-stop[data-trail-scene="research-observatory"] .trail-scene { object-position: 91% 58%; }
+.trail-stop-scroll { position: relative; }
+.trail-stop-inner {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: min(520px, 53vh);
+  padding-block: clamp(25px, 5vw, 74px);
 }
 
-.journey-heading {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 16px clamp(24px, 5vw, 65px);
-}
-.journey-heading h2 { max-width: 15ch; }
-.journey-heading h2 span { white-space: nowrap; }
-.journey-heading p:not(.checkpoint-label) { max-width: 62ch; margin-top: 14px; }
-.journey-profile { width: 124px; border: 1px solid #d8c5e8; box-shadow: 5px 5px 0 #2d1b3dbe; }
-.journey-profile img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: center 22%; }
-
-.folio-timeline {
+.trail-panel {
   position: relative;
-  padding-inline-start: 19px;
-  border-top: 0;
-  border-inline-start: 1px solid var(--rule);
+  display: grid;
+  align-content: start;
+  width: min(100%, 56rem);
+  min-width: 0;
+  padding: clamp(20px, 4.4vw, 55px);
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+  box-shadow: 7px 7px 0 #0f081d70;
 }
-.folio-timeline article { position: relative; padding: 12px 0 17px; }
-.folio-timeline article + article { padding-top: 18px; }
-.folio-timeline article::before {
+
+.trail-panel::before {
   content: '';
   position: absolute;
-  inset: 20px auto auto -24px;
+  inset: -1px auto auto -1px;
+  width: 32px;
+  height: 3px;
+  background: var(--accent);
+}
+
+.trail-panel-wide { width: min(100%, 67rem); }
+.trail-panel-split {
+  width: min(100%, 70rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, .87fr);
+  align-items: center;
+  gap: clamp(25px, 4.7vw, 66px);
+}
+.trail-copy { min-width: 0; }
+.trail-panel h2 {
+  color: var(--ink);
+  margin-block: 5px 14px;
+  font: 700 clamp(1.95rem, 4vw, 3.7rem)/1.02 var(--display-font);
+  letter-spacing: -.085em;
+  overflow-wrap: anywhere;
+}
+.trail-panel .folio-eyebrow { color: var(--amber); }
+.trail-summary { max-width: 65ch; color: var(--muted); font-size: clamp(.95rem, 1.45vw, 1.13rem); }
+.trail-panel .project-stack { margin-top: 13px; }
+.trail-panel .folio-actions { margin-top: 17px; }
+.trail-panel .access-note { margin-top: 9px; }
+
+.trail-project-artwork { margin: 0; }
+.trail-project-artwork .project-media { border: 1px solid var(--rule); }
+.trail-project-artwork .project-media img { object-fit: contain; object-position: center; }
+.trail-project-flow { padding: 19px 23px; border: 1px solid var(--rule); background: var(--soft); }
+.trail-project-flow h3, .trail-degree h3, .trail-internships h3, .trail-paper-title {
+  margin-block: 0 6px;
+  font-size: clamp(1.11rem, 2.35vw, 1.8rem);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -.022em;
+}
+.trail-project-flow ol { list-style: decimal-leading-zero; padding-inline-start: 2.2ch; }
+.trail-project-flow li { padding: 6px 0 6px 6px; color: var(--muted); }
+.trail-project-flow li::marker { color: var(--accent); font: 700 .76rem/1 var(--display-font); }
+.trail-project-flow li + li { border-top: 1px solid var(--rule); }
+
+.trail-education { grid-template-columns: minmax(0, 1fr) minmax(0, .43fr); }
+.trail-education h2 span { white-space: nowrap; }
+.trail-portrait { justify-self: end; width: min(100%, 225px); border: 1px solid var(--control-border); box-shadow: 5px 5px 0 var(--soft); }
+.trail-portrait img { width: 100%; height: auto; aspect-ratio: .91; object-fit: cover; object-position: center 18%; }
+.trail-degree p { margin-top: 6px; color: var(--muted); }
+.trail-degree p.trail-data { margin-block: 12px; color: var(--accent); font: 700 .81rem/1.45 "Cascadia Mono", Consolas, monospace; }
+.trail-data span { margin-inline: 6px; }
+.trail-internships { margin-top: 8px; padding-inline-start: 19px; border-top: 0; border-inline-start: 1px solid var(--rule); }
+.trail-internships article { position: relative; padding: 9px 0 13px; }
+.trail-internships article::before {
+  content: '';
+  position: absolute;
+  inset: 16px auto auto -24px;
   width: 9px;
   height: 9px;
   border: 2px solid var(--surface);
   background: var(--accent);
 }
+.trail-internships article p:not(.folio-eyebrow) { color: var(--muted); }
+.trail-internships h3 { margin-top: 4px; }
 
-.chapter-scene {
-  position: relative;
+.trail-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.trail-skills > div { padding: 12px 15px; border: 1px solid var(--rule); background: var(--soft); }
+.trail-skills dt::before { content: ''; display: inline-block; width: 5px; height: 5px; margin-inline-end: 7px; vertical-align: 2px; background: var(--accent); }
+.trail-paper-title { max-width: 35ch; margin-bottom: 11px; }
+.trail-panel .research-evidence { padding: 12px 15px; border: 1px solid var(--rule); background: var(--soft); }
+.trail-panel .research-evidence h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-weight: 700; }
+.trail-panel .research-evidence h3 span { color: var(--muted); font: 700 .8rem/1.4 "Cascadia Mono", Consolas, monospace; }
+.trail-panel .research-method { margin-top: 11px; }
+.trail-panel .research-method h3 { margin-block: 8px 5px; font-weight: 700; }
+.trail-panel .recognition-grid { margin-top: 10px; padding-top: 16px; }
+.trail-panel .workflow-explorer { margin: 0; }
+.trail-panel .workflow-intro { margin-bottom: 14px; }
+.trail-panel .workflow-intro h2 { margin-bottom: 9px; }
+.trail-contact .trail-summary { margin-top: 13px; }
+
+.trail[data-pinned] {
+  height: calc(100dvh - var(--trail-header) + var(--trail-length) * var(--trail-step));
+  overflow-anchor: none;
+}
+.trail[data-pinned] .trail-window {
+  position: sticky;
+  top: var(--trail-header);
+  height: calc(100dvh - var(--trail-header));
+  overflow: clip;
   isolation: isolate;
-  display: grid;
-  align-items: center;
-  min-height: clamp(180px, 22vw, 272px);
-  overflow: hidden;
-  padding: clamp(20px, 4vw, 44px);
-  border: 1px solid var(--rule);
 }
-.chapter-scene > img { z-index: -2; object-position: right 55%; }
-.chapter-scene::before {
-  z-index: -1;
-  background: linear-gradient(93deg, #140c23f2 0%, #170d25d9 39%, #1a10264d 72%, transparent), linear-gradient(180deg, transparent 25%, #160d2668);
-}
-.work-chapter-header { align-items: end; }
-.work-chapter-copy { position: relative; }
-.work-flow-shortcut { margin-top: 8px; color: var(--accent); }
-.journey-heading::before {
-  background:
-    linear-gradient(90deg, #140b23f7 0%, #170d26dd 44%, #1a10264d 83%),
-    linear-gradient(0deg, #140b2368, transparent 68%);
-}
-
-.skills-grid > div {
-  margin-block-end: 11px;
-  padding-inline: 12px;
-  border: 1px solid var(--rule);
-  background: var(--surface);
-}
-.skills-grid dt::before {
-  display: inline-block;
-  content: '';
-  width: 6px;
-  height: 6px;
-  margin-inline-end: 8px;
-  vertical-align: 2px;
-  background: var(--accent);
-}
-.folio-home .skills-grid { column-gap: clamp(9px, 1.3vw, 18px); }
-.folio-home .research-evidence { border: 1px solid var(--rule); }
-.folio-footer {
+.trail[data-pinned] .trail-track {
   position: relative;
+  height: 100%;
+}
+.trail[data-pinned] [data-trail-panel] {
+  position: absolute;
+  inset: 0;
+  contain: paint;
+  transform: translateX(calc(100% + 1800px));
+  opacity: 0;
+  pointer-events: none;
+}
+.trail[data-pinned] [data-scene-visible] {
+  opacity: 1;
+  pointer-events: auto;
+  will-change: transform;
+}
+.trail[data-pinned] .trail-inline-map { display: none; }
+.trail[data-pinned] .trail-stop-scroll {
+  height: calc(100% - var(--trail-clearance));
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--control-border) transparent;
+}
+.trail[data-pinned] .trail-stop-scroll:focus-visible { outline-offset: -3px; }
+.trail[data-pinned] .trail-stop-inner { min-height: 100%; padding-block: clamp(19px, 3.5vh, 43px); }
+.trail[data-pinned] .arcade-hero-inner { min-height: 100%; padding-block: 28px calc(var(--trail-clearance) + 42px); }
+.trail[data-pinned] .trail-scroll-hint {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--trail-hud-height) + var(--trail-floor-height) + 10px);
+  display: inline-flex;
+}
+
+.folio-home:has(.trail[data-pinned]) .folio-scroll-progress {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 -1px;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.trail[data-pinned] .trail-ground {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 var(--trail-hud-height);
+  pointer-events: none;
+}
+
+.trail-platform {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--trail-floor-height);
+  overflow: clip;
+  border-top: 2px solid #c9a8db;
+  background: #2b1c3c;
+}
+
+.trail-tiles {
+  position: absolute;
+  inset: 0 -48px 0 0;
   background:
-    linear-gradient(90deg, var(--feature) 51%, transparent),
-    repeating-linear-gradient(0deg, transparent 0 22px, var(--rule) 22px 23px),
-    var(--feature);
+    linear-gradient(180deg, #9474a151 0 3px, transparent 3px 8px, #110a18b3 15px),
+    repeating-linear-gradient(90deg, #614171 0 4px, #46325c 4px 20px, #35264b 20px 23px, #58406a 23px 42px, #281b36 42px 48px);
+  will-change: transform;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .folio-scroll-progress {
-    display: block;
-    position: absolute;
-    inset: auto 0 -1px;
-    height: 2px;
-    background: var(--accent);
-    transform: scaleX(0);
-    transform-origin: left;
-    pointer-events: none;
-  }
-  .arcade-hero .hero-copy { animation: arcade-arrival .58s cubic-bezier(.2, .68, .24, 1) both; }
-  .arcade-hero-scene { transform: translate3d(calc(var(--walk-distance, 0) * -2%), 0, 0); }
-  .arcade-walker { transform: translate3d(calc(var(--walk-distance, 0) * 110px), 0, 0); }
-  .arcade-walker .walker-leg { transform-box: fill-box; transform-origin: center top; }
-  .arcade-hero[data-walking] .walker-leg { animation: arcade-stride .34s steps(3, end) infinite alternate; }
-  .arcade-hero[data-walking] .walker-leg:nth-child(2) { animation-direction: alternate-reverse; }
-  .arcade-hero[data-walking] .walker-legs { animation: arcade-footfall .34s steps(2, end) infinite alternate; }
+.trail-runner {
+  position: absolute;
+  z-index: 1;
+  inset: auto auto calc(var(--trail-floor-height) - 5px) 19%;
+  width: clamp(52px, 6.1vw, 76px);
+  translate: -50% 0;
+  will-change: transform;
 }
 
-@keyframes arcade-arrival { from { translate: 0 14px; } to { translate: none; } }
-@keyframes arcade-stride { from { rotate: -11deg; } to { rotate: 11deg; } }
-@keyframes arcade-footfall { from { translate: 0 -1px; } to { translate: none; } }
+.trail-runner::before {
+  content: '';
+  position: absolute;
+  inset: auto 8% 2px;
+  height: 4px;
+  background: #100a19a8;
+}
+
+.trail-pixel-clip {
+  display: block;
+  aspect-ratio: 48 / 62;
+  overflow: clip;
+  transform: scaleX(var(--trail-facing, 1));
+}
+
+.trail-pixel-clip .trail-sprite { width: 500%; max-width: none; height: 100%; image-rendering: pixelated; }
+[data-direction="backward"] .trail-runner { --trail-facing: -1; }
+.trail-window[data-running] .trail-sprite { animation: trail-stride .36s steps(4, end) infinite; }
+@keyframes trail-stride { from { transform: translateX(-20%); } to { transform: translateX(-100%); } }
+
+.trail-dust { position: absolute; inset: auto 0 4px; height: 10px; transform: scaleX(var(--trail-facing, 1)); }
+.trail-dust i { position: absolute; left: 22%; bottom: 0; width: 5px; height: 5px; background: #d7a3a2; opacity: 0; }
+.trail-dust i:nth-child(2) { width: 3px; height: 3px; }
+.trail-dust i:nth-child(3) { width: 4px; height: 4px; background: #eac487; }
+.trail-window[data-running] .trail-dust i { animation: trail-dust .54s steps(5, end) infinite; }
+.trail-window[data-running] .trail-dust i:nth-child(2) { animation-delay: -.18s; }
+.trail-window[data-running] .trail-dust i:nth-child(3) { animation-delay: -.36s; }
+@keyframes trail-dust {
+  from { transform: translate(0, 0); opacity: .7; }
+  to { transform: translate(-31px, -13px); opacity: 0; }
+}
+
+.trail[data-pinned] .trail-beacon {
+  display: block;
+  position: absolute;
+  right: clamp(19px, 8vw, 115px);
+  bottom: calc(var(--trail-hud-height) + var(--trail-floor-height));
+  width: 38px;
+  height: 50px;
+  pointer-events: none;
+}
+[data-trail-group="work"] .trail-beacon, [data-trail-group="contact"] .trail-beacon { --beacon-light: #c3f580; }
+[data-trail-group="research"] .trail-beacon { --beacon-light: #65edda; }
+[data-trail-group="credentials"] .trail-beacon { --beacon-light: #f5a9dc; }
+.trail-beacon::before, .trail-beacon::after { content: ''; position: absolute; bottom: 0; background: #8a6c9e; }
+.trail-beacon::before { left: 5px; width: 4px; height: 48px; box-shadow: 2px 0 #31233d; }
+.trail-beacon::after { left: 0; width: 14px; height: 4px; box-shadow: 0 -3px #4a3658; }
+.trail-beacon i {
+  position: absolute;
+  left: 9px;
+  top: 6px;
+  width: 28px;
+  height: 16px;
+  background: var(--beacon-light, #f6c388);
+  clip-path: polygon(0 0, 78% 0, 78% 25%, 100% 25%, 100% 60%, 87% 60%, 87% 100%, 0 100%);
+}
+[data-current-scene] .trail-beacon i { animation: trail-beacon .48s steps(4, end) both; }
+@keyframes trail-beacon { from { transform: translateY(6px); opacity: .58; } to { transform: none; opacity: 1; } }
+
+.trail[data-pinned] .trail-hud {
+  display: block;
+  position: absolute;
+  z-index: 6;
+  inset: auto 0 0;
+  min-height: var(--trail-hud-height);
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.trail-hud-inner {
+  min-height: inherit;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(132px, 25%) auto auto;
+  align-items: center;
+  gap: clamp(8px, 1.5vw, 22px);
+}
+
+.trail-position { display: flex; align-items: baseline; min-width: 0; gap: 13px; color: var(--muted); }
+.trail-position > span { flex: none; color: var(--accent); font: 700 .78rem/1.25 var(--display-font); white-space: nowrap; }
+.trail-position > strong { overflow: hidden; text-overflow: ellipsis; font-size: .86rem; white-space: nowrap; }
+
+.trail-route { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); align-items: center; }
+.trail-route::before { content: ''; position: absolute; inset: 50% 7% auto; height: 2px; background: var(--control-border); }
+.trail-route > span {
+  position: relative;
+  justify-self: center;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--control-border);
+  background: var(--paper);
+  clip-path: polygon(0 3px, 3px 3px, 3px 0, 8px 0, 8px 3px, 100% 3px, 100% 8px, 8px 8px, 8px 100%, 3px 100%, 3px 8px, 0 8px);
+}
+.trail-route [data-visited] { background: var(--accent); border-color: var(--accent); }
+.trail-route [data-here] { background: var(--amber); border-color: var(--amber); transform: scale(1.45); }
+
+.folio .trail-step, .trail-directory summary {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  padding-inline: 10px;
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .83rem;
+  font-weight: 700;
+}
+.folio .trail-step[data-trail-next] { border-color: var(--accent); color: var(--accent); }
+.folio .trail-step:hover:not([aria-disabled="true"]), .trail-directory summary:hover { border-color: var(--accent); color: var(--accent); }
+.folio .trail-step[aria-disabled="true"] { color: var(--muted); border-color: var(--rule); cursor: default; }
+.trail-directory { position: relative; }
+.trail-directory summary { cursor: pointer; list-style: none; }
+.trail-directory summary::-webkit-details-marker { display: none; }
+.trail-directory[open] summary svg { transform: rotate(180deg); }
+.trail-directory .journey-map {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 14px);
+  width: min(380px, calc(100vw - 48px));
+  padding: 8px;
+  border: 1px solid var(--control-border);
+  background: var(--paper);
+  box-shadow: 5px 5px 0 #10081b99;
+}
+.trail-directory .journey-map ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.trail-directory .journey-map li:nth-child(3n + 1) { border-inline-start: 0; }
+.trail-directory .journey-map li:nth-child(n + 4) { border-top: 1px solid var(--rule); }
 
 @media (max-width: 760px) {
-  .arcade-hero-inner {
-    min-height: min(700px, calc(100svh - 95px));
-    align-content: start;
-    padding-block: clamp(49px, 10vw, 83px) 155px;
-  }
+  .trail { --trail-hud-height: 55px; --trail-floor-height: 17px; --trail-clearance: 136px; }
+  .arcade-hero-inner { min-height: 620px; align-content: start; padding-block: 41px 125px; }
   .arcade-hero::before {
-    background:
-      linear-gradient(180deg, #11091fe8 2%, #140b24db 45%, #150c2858 69%, #11091d08 85%, #11091dab),
-      linear-gradient(90deg, #160b2aa4, transparent 86%);
+    background: linear-gradient(180deg, #11091fee 0%, #140b24d9 48%, #150c2850 76%, #11091d76), linear-gradient(90deg, #160b2aa0, transparent 90%);
   }
   .arcade-hero-scene img { object-position: right bottom; }
-  .hero-copy h1 { margin-top: 18px; font-size: clamp(2.68rem, 11.4vw, 5.25rem); }
-  .arcade-walker { inset: auto 17% 60px auto; }
-  .arcade-location { bottom: 17px; }
-  .journey-map { padding-block: 12px 13px; }
+  .hero-copy h1 { margin-top: 15px; font-size: clamp(2.68rem, 10.6vw, 5.3rem); }
+  .trail[data-pinned] .arcade-hero-inner { align-content: start; padding-top: clamp(25px, 6.2vh, 62px); }
   .journey-map ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .journey-map li:nth-child(3n + 1) { border-inline-start: 0; }
   .journey-map li:nth-child(n + 4) { border-top: 1px solid var(--rule); }
-  .journey-map a { min-height: 45px; gap: 6px; font-size: .81rem; }
-  .journey-heading h2 { max-width: 16ch; }
-  .journey-profile { width: 91px; }
+  .trail-panel-split { grid-template-columns: 1fr; gap: 18px; }
+  .trail-education { grid-template-columns: 1fr; padding-top: 76px; }
+  .trail-portrait { position: absolute; inset: 13px 14px auto auto; width: 59px; }
+  .trail-education .folio-eyebrow { position: absolute; inset: 25px 85px auto 20px; }
+  .trail-project-artwork { max-width: 490px; }
+  .trail-panel h2 { font-size: clamp(1.72rem, 5.1vw, 2.75rem); }
+  .trail-directory .journey-map { right: -43px; }
+  .trail-position { gap: 7px; }
+  .trail-hud-inner { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  .trail-route { display: none; }
+  .trail[data-pinned] .trail-beacon { scale: .76; transform-origin: bottom right; }
 }
 
-@media (max-width: 470px) {
-  .arcade-hero-inner { min-height: 640px; }
+@media (max-width: 465px) {
   .arcade-hero .hero-status { font-size: .64rem; letter-spacing: .045em; }
-  .arcade-hero .folio-actions { column-gap: 15px; }
-  .arcade-hero .folio-button { padding-inline: 11px; }
-  .arcade-walker { inset-inline-end: 16%; }
-  .journey-heading { grid-template-columns: 1fr; }
-  .journey-heading .checkpoint-label { display: flex; align-items: center; min-height: 52px; }
-  .journey-profile { position: absolute; inset: 16px 16px auto auto; width: 58px; }
-  .chapter-scene::before { background: linear-gradient(90deg, #140c23f7 0%, #170d25e8 56%, #1a102675); }
-  .folio-footer { background: var(--feature); }
-  @media (prefers-reduced-motion: no-preference) {
-    .arcade-walker { transform: translate3d(calc(var(--walk-distance, 0) * 34px), 0, 0); }
-  }
+  .arcade-hero .folio-actions { column-gap: 12px; }
+  .arcade-hero .folio-button { padding-inline: 10px; }
+  .arcade-location, .trail-scroll-hint { font-size: .62rem; padding-inline: 6px; }
+  .arcade-location svg, .trail-scroll-hint svg { width: 12px; }
+  .trail-hud-inner { gap: 7px; }
+  .trail-step span { display: none; }
+  .trail-directory summary { padding-inline: 7px; }
+  .trail-directory summary svg { width: 13px; }
+  .trail-position { display: grid; gap: 3px; align-content: center; }
+  .trail-position > span { font-size: .68rem; }
+  .trail-position > strong { font-size: .73rem; }
+  .trail-panel .project-actions { gap: 5px 13px; }
+  .trail-skills > div { padding-inline: 9px; }
+  .trail-skills dt { font-size: .86rem; }
+  .trail-skills dd { font-size: .81rem; }
+}
+
+@media (max-height: 650px) {
+  .trail[data-pinned] .arcade-hero-inner { padding-top: 26px; }
+  .trail[data-pinned] .hero-copy h1 { font-size: clamp(2.32rem, 7.5vw, 4.6rem); }
+  .trail[data-pinned] .hero-copy h1 span { margin-top: 6px; }
+  .trail[data-pinned] .hero-lede { margin-top: 8px; }
+  .trail[data-pinned] .arcade-hero .folio-actions { margin-top: 11px; }
+  .trail[data-pinned] .arcade-location { margin-top: 10px; }
+  .trail[data-pinned] .trail-stop-inner { padding-block: 13px; }
 }
 
 @media (max-width: 365px) {
-  .arcade-hero .folio-text-link { padding-inline: 9px; background: #140d23d9; }
+  .arcade-hero .folio-text-link { padding-inline: 6px; background: #140d23d9; }
+  .trail-panel { padding-inline: 15px; }
+  .trail-education .folio-eyebrow { inset-inline-start: 15px; }
+  .trail-education { padding-top: 66px; }
+  .trail-education h2 { font-size: 1.55rem; }
+  .trail-portrait { width: 52px; }
+  .trail-degree > p { font-size: .88rem; line-height: 1.4; }
+  .trail-degree .school-note { font-size: .74rem; }
+  .trail-directory summary { font-size: .75rem; }
+  .trail-hud-inner { gap: 5px; }
 }

@@ -14,7 +14,9 @@ test('recruiters can reach the work, résumé and credential evidence', async ({
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Pranesh B R');
   await expect(page.getByText('Full stack developer', { exact: true })).toBeVisible();
   await expect(page.getByRole('img', { name: 'Portrait of Pranesh B R' })).toBeVisible();
+  await page.locator('.trail-directory summary').click();
   await expect(page.getByRole('navigation', { name: 'Journey checkpoints' }).getByRole('link')).toHaveCount(6);
+  await page.keyboard.press('Escape');
   await expect(page.locator('canvas')).toHaveCount(0);
   await expect(page.getByRole('link', { name: /hosted sign-in|live storefront/ })).toHaveCount(2);
   await expect(page.getByRole('link', { name: 'Open hosted sign-in' })).toHaveAttribute('href', 'https://certificate-generator-three-omega.vercel.app');
@@ -34,9 +36,16 @@ test('recruiters can reach the work, résumé and credential evidence', async ({
   const career = page.getByRole('region', { name: 'Experience & education' });
   await expect(career).toContainText('2023–2028');
   await expect(career).toContainText('7.18/10');
-  await expect(career).toContainText('Twincord');
+  await expect(career).toBeInViewport({ ratio: .95 });
+  await page.getByRole('link', { name: 'Next stop' }).click();
+  const internships = page.getByRole('region', { name: 'Internships' });
+  await expect(internships).toContainText('Twincord');
+  await expect(internships).toBeInViewport({ ratio: .95 });
   await expect(page.getByRole('region', { name: 'Technical skills' })).toContainText('SQL Server');
-  await expect(page.getByRole('region', { name: 'Research', exact: true })).toContainText('0.786');
+  await nav.getByRole('link', { name: 'Research', exact: true }).click();
+  await expect(page.locator('#research .trail-scene')).toHaveAttribute('src', '/journey/research-observatory.webp');
+  await page.getByRole('link', { name: 'View the results' }).click();
+  await expect(page.getByRole('region', { name: 'Research results' })).toContainText('0.786');
   await page.getByText('Method and limitations', { exact: true }).click();
   await expect(page.getByRole('img', { name: 'Package risk study evaluation flow' })).toBeVisible();
 
@@ -53,8 +62,10 @@ test('recruiters can reach the work, résumé and credential evidence', async ({
   await page.getByRole('banner').getByRole('link', { name: 'Résumé' }).click();
   expect((await downloadPromise).suggestedFilename()).toBe('resume.pdf');
 
-  await page.getByLabel('Filter by issuer').selectOption('Cisco Networking Academy');
-  const credentials = page.getByRole('region', { name: 'Credentials & recognition' });
+  await page.locator('.trail-directory summary').click();
+  await page.getByRole('navigation', { name: 'Journey checkpoints' }).getByRole('link', { name: 'Credentials' }).click();
+  const credentials = page.getByRole('region', { name: 'Credentials', exact: true });
+  await credentials.getByLabel('Filter by issuer').selectOption('Cisco Networking Academy');
   await expect(credentials.getByRole('article')).toHaveCount(2);
   await credentials.getByRole('link', { name: /Cyber Threat Management$/ }).click();
   await expect(page.locator('html')).toHaveAttribute('data-folio-theme', 'light');
@@ -84,18 +95,59 @@ test('keyboard navigation and reduced motion work on mobile', async ({ page }) =
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
 
-  await expect(page.locator('.hero-copy')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('[data-trail]')).not.toHaveAttribute('data-pinned');
+  await expect(page.locator('.trail-runner')).toBeHidden();
   await expect(page.locator('.folio-scroll-progress')).toHaveCSS('display', 'none');
   await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await expect(page.locator('.hero-copy')).toHaveCSS('animation-name', 'arcade-arrival');
+  await expect(page.locator('[data-trail]')).toHaveAttribute('data-pinned');
   await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth');
-  const hero = page.locator('.arcade-hero');
-  await page.evaluate(() => window.scrollTo({ top: 180, behavior: 'instant' }));
-  await expect.poll(() => hero.evaluate(element => Number(getComputedStyle(element).getPropertyValue('--walk-distance')))).toBeGreaterThan(0);
   await page.getByRole('link', { name: 'View selected work' }).click();
   await expect(page).toHaveURL(/#work$/);
   await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work', exact: true })).toHaveAttribute('aria-current', 'location');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('region', { name: 'ForensIQ', exact: true })).toBeInViewport({ ratio: .95 });
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/#achievements');
+  const readingArea = page.locator('#achievements > .trail-stop-scroll');
+  await expect(readingArea).toHaveAttribute('tabindex', '0');
+  await readingArea.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(() => readingArea.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+});
+
+test('scroll moves a single runner in both directions and settles on the next stop', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const stage = page.locator('[data-trail-window]');
+  const runner = page.locator('.trail-runner');
+  const renderedScenes = stage.locator('[data-scene-visible]');
+  await expect(page.locator('[data-trail-count]')).toHaveText('01 / 17');
+  await expect(runner).toHaveCount(1);
+  await expect(renderedScenes).toHaveCount(2);
+  await expect(runner.locator('.trail-sprite')).toHaveAttribute('src', '/journey/runner-sprite.webp');
+  const start = (await runner.boundingBox())!;
+
+  await page.mouse.move(1420, 850);
+  await page.mouse.wheel(0, 122);
+  await expect(stage).toHaveAttribute('data-direction', 'forward');
+  await expect(stage).toHaveAttribute('data-running');
+  await expect(runner.locator('.trail-sprite')).toHaveCSS('animation-name', 'trail-stride');
+  await expect(page.getByRole('region', { name: 'Experience & education' })).toBeInViewport({ ratio: .99 });
+  await expect(page.locator('[data-trail-count]')).toHaveText('02 / 17');
+  await expect(renderedScenes).toHaveCount(2);
+  await expect(stage.locator('[data-route-stop="experience"]')).toHaveAttribute('data-here');
+  const forward = (await runner.boundingBox())!;
+  expect(forward.x).toBeGreaterThan(start.x);
+  expect(forward.y).toBe(start.y);
+
+  await page.mouse.wheel(0, -122);
+  await expect(stage).toHaveAttribute('data-direction', 'backward');
+  await expect(page.locator('[data-trail-count]')).toHaveText('01 / 17');
+  await expect(page.locator('#start')).toBeInViewport({ ratio: .99 });
+  await expect(stage).not.toHaveAttribute('data-running');
+  expect((await runner.boundingBox())!.x).toBeCloseTo(start.x, 1);
 });
 
 test('the workflow graphic follows keyboard selection and respects reduced motion', async ({ page }) => {
@@ -131,6 +183,7 @@ test('core content and case studies work with JavaScript disabled', async ({ bro
   try {
     const page = await context.newPage();
     await page.goto('/');
+    await expect(page.locator('[data-trail]')).not.toHaveAttribute('data-pinned');
     const portrait = page.getByRole('img', { name: 'Portrait of Pranesh B R' });
     await expect(portrait).toBeVisible();
     expect(await portrait.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);

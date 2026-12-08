@@ -1,3 +1,7 @@
+import type { ReactNode } from 'react';
+import Image from 'next/image';
+import { ArrowLeft, ArrowRight, ChevronUp } from 'lucide-react';
+
 const chapters = [
   { id: 'experience', label: 'Journey' },
   { id: 'work', label: 'Projects' },
@@ -9,9 +13,25 @@ const chapters = [
 
 type Chapter = (typeof chapters)[number]['id'];
 
-export function Checkpoint({ chapter }: { chapter: Chapter }) {
-  const number = chapters.findIndex(item => item.id === chapter) + 1;
-  return <p className="checkpoint-label" aria-hidden="true">Checkpoint {String(number).padStart(2, '0')}</p>;
+type Scene = 'campus-at-dawn' | 'software-lab' | 'research-observatory' | 'karur-rooftops';
+
+export function JourneyStop({ id, chapter, label, scene, children }: {
+  id: string;
+  chapter: Chapter;
+  label: string;
+  scene: Scene;
+  children: ReactNode;
+}) {
+  return (
+    <section id={id} className="trail-stop" aria-labelledby={`${id}-title`} tabIndex={-1}
+      data-trail-panel={label} data-trail-group={chapter} data-trail-scene={scene}>
+      <Image className="trail-scene" src={`/journey/${scene}.webp`} alt="" fill sizes="100vw" />
+      <div className="trail-stop-scroll">
+        <div className="folio-wrap trail-stop-inner">{children}</div>
+      </div>
+      {id === chapter && <span className="trail-beacon" aria-hidden="true"><i /></span>}
+    </section>
+  );
 }
 
 export function JourneyMap() {
@@ -31,35 +51,43 @@ export function JourneyMap() {
   );
 }
 
-export function PixelWalker({ className }: { className?: string }) {
+export function JourneyTrail({ children }: { children: ReactNode }) {
   return (
-    <svg className={className} viewBox="0 0 42 60" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
-      <path fill="#130f1c" opacity=".8" d="M5 57h32v2H5z" />
-      <g className="walker-legs">
-        <g className="walker-leg">
-          <path fill="#171528" d="M10 39h11v15h-2v3H7v-5h3z" />
-          <path fill="#505479" d="M12 40h7v10h-7z" />
-          <path fill="#a7b4be" d="M9 53h9v2H9z" />
-        </g>
-        <g className="walker-leg">
-          <path fill="#171528" d="M21 39h11v13h3v5H23v-2h-2z" />
-          <path fill="#393c61" d="M23 40h7v10h-7z" />
-          <path fill="#85939f" d="M24 53h9v2h-9z" />
-        </g>
-      </g>
-      <path fill="#171523" d="M10 25h22v2h4v4h2v11h-8v2H12v-2H4V31h2v-4h4z" />
-      <path fill="#dbded3" d="M11 27h8v3h4v-3h8v3h4v7h-5v5H12v-5H7v-7h4z" />
-      <path fill="#a6b4b3" d="M8 34h4v8H8zm21 0h5v7h-4v1h-3v-8h2z" />
-      <path fill="#bf815b" d="M6 37h5v4H6zm26 0h4v4h-4zM17 23h8v6h-8z" />
-      <path fill="#191423" d="M12 3h20v2h5v5h2v9h-3v4h-3v3H12v-3H8v-4H5v-7h2V8h3V5h2z" />
-      <path fill="#ad694a" d="M10 13h24v3h3v4h-4v3h-4v2H15v-2h-4v-3H8v-4h2z" />
-      <path fill="#dba27a" d="M12 11h21v7h-3v4H16v-2h-4z" />
-      <path fill="#282131" d="M10 7h4V5h15v1h5v4h2v5h-4v-4h-8v1H11v4H7v-5h3z" />
-      <path fill="#66506e" d="M13 8h5V7h11v1h3v2H21v1h-8z" />
-      <path fill="#26212c" d="M10 14h10v1h3v-1h11v5H24v-3h-4v3h-9v-3h-1z" />
-      <path fill="#d5efdd" d="M12 15h6v2h-6zm13 0h7v2h-7z" />
-      <path fill="#492c39" d="M16 20h4v-1h5v1h4v2H16z" />
-      <path fill="#eab471" d="M19 28h4v2h-1v4h-1v-4h-2z" />
-    </svg>
+    <div className="trail" data-trail>
+      <div className="trail-window" data-trail-window>
+        <div className="trail-track">{children}</div>
+        <div className="trail-ground" aria-hidden="true">
+          <span className="trail-platform"><span className="trail-tiles" /></span>
+          <div className="trail-runner">
+            <span className="trail-dust"><i /><i /><i /></span>
+            <span className="trail-pixel-clip">
+              <Image className="trail-sprite" src="/journey/runner-sprite.webp" alt="" width={240} height={62} draggable={false} />
+            </span>
+          </div>
+        </div>
+        <nav className="trail-hud" aria-label="Journey controls">
+          <div className="folio-wrap trail-hud-inner">
+            <a className="trail-step" data-trail-prev href="#start" aria-label="Back to previous stop">
+              <ArrowLeft size={18} aria-hidden="true" /> <span>Back</span>
+            </a>
+            <span className="trail-position">
+              <span data-trail-count />
+              <strong data-trail-label />
+            </span>
+            <div className="trail-route" aria-hidden="true">
+              <span data-route-stop="start" />
+              {chapters.map(({ id }) => <span key={id} data-route-stop={id} />)}
+            </div>
+            <details className="trail-directory">
+              <summary>Chapters <ChevronUp size={15} aria-hidden="true" /></summary>
+              <JourneyMap />
+            </details>
+            <a className="trail-step" data-trail-next href="#experience" aria-label="Next stop">
+              <span>Next</span> <ArrowRight size={18} aria-hidden="true" />
+            </a>
+          </div>
+        </nav>
+      </div>
+    </div>
   );
 }

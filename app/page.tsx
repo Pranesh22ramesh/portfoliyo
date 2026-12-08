@@ -1,10 +1,10 @@
 import Image from 'next/image';
-import { ArrowDown, ArrowUpRight, Download, Github, Linkedin, MapPin } from 'lucide-react';
-import { Checkpoint, JourneyMap, PixelWalker } from '@/components/portfolio/ArcadeJourney';
-import { Career, Projects, Recognition, Research, Skills } from '@/components/portfolio/Sections';
+import { ArrowDown, ArrowRight, ArrowUpRight, Download, MapPin } from 'lucide-react';
+import { JourneyMap, JourneyTrail } from '@/components/portfolio/ArcadeJourney';
+import { Career, Contact, Projects, Recognition, Research, Skills } from '@/components/portfolio/Sections';
 import { ThemeToggle } from '@/components/portfolio/Controls';
 import { FolioMotion } from '@/components/portfolio/FolioMotion';
-import { email, github, linkedin, profile } from '@/lib/portfolio';
+import { profile } from '@/lib/portfolio';
 import './portfolio.css';
 import './portfolio-graphics.css';
 import './portfolio-journey.css';
@@ -18,7 +18,7 @@ export default function Home() {
       <a className="folio-skip" href="#main">Skip to content</a>
       <header className="folio-header">
         <div className="folio-wrap header-layout">
-          <a className="folio-brand" href="/" aria-label={`${profile.name}, home`}>
+          <a className="folio-brand" href="#start" aria-label={`${profile.name}, home`}>
             <span className="folio-mark" aria-hidden="true">
               <svg viewBox="6 9 20 14" width="18" height="13" fill="currentColor" shapeRendering="crispEdges">
                 <path d="M6 9h8v1h1v6h-1v1H9v6H6V9zm3 3v2h3v-2H9zm9-3h7v1h1v5h-1v1h1v6h-1v1h-7V9zm3 3v2h2v-2h-2zm0 5v3h2v-3h-2z" />
@@ -41,51 +41,36 @@ export default function Home() {
       </header>
 
       <main id="main" tabIndex={-1}>
-        <section className="arcade-hero" aria-labelledby="hero-title">
-          <picture className="arcade-hero-scene">
-            <source media="(max-width: 600px)" srcSet="/journey/karur-rooftops-mobile.webp" />
-            <Image src="/journey/karur-rooftops.webp" alt="" fill sizes="100vw" loading="eager" fetchPriority="high" />
-          </picture>
-          <div className="folio-wrap arcade-hero-inner">
-            <div className="hero-copy">
-              <p className="folio-eyebrow hero-status"><i aria-hidden="true" /> Open to software engineering roles</p>
-              <h1 id="hero-title">Pranesh <span>B R</span></h1>
-              <p className="hero-role">Full stack developer</p>
-              <p className="hero-lede">I build web and mobile apps and explore applied machine learning. I’m pursuing an M.Sc. in Software Systems at Kongu Engineering College.</p>
-              <div className="folio-actions">
-                <a className="folio-button" href="#experience">Start the journey <ArrowDown size={17} aria-hidden="true" /></a>
-                <a className="folio-text-link" href="#work">View selected work <ArrowUpRight size={16} aria-hidden="true" /></a>
+        <JourneyTrail>
+          <section className="arcade-hero" id="start" aria-labelledby="hero-title" tabIndex={-1} data-trail-panel="Karur" data-trail-group="start">
+            <picture className="arcade-hero-scene">
+              <source media="(max-width: 600px)" srcSet="/journey/karur-rooftops-mobile.webp" />
+              <Image src="/journey/karur-rooftops.webp" alt="" fill sizes="100vw" loading="eager" fetchPriority="high" />
+            </picture>
+            <div className="folio-wrap arcade-hero-inner">
+              <div className="hero-copy">
+                <p className="folio-eyebrow hero-status"><i aria-hidden="true" /> Open to software engineering roles</p>
+                <h1 id="hero-title">Pranesh <span>B R</span></h1>
+                <p className="hero-role">Full stack developer</p>
+                <p className="hero-lede">I build web and mobile apps and explore applied machine learning. I’m pursuing an M.Sc. in Software Systems at Kongu Engineering College.</p>
+                <div className="folio-actions">
+                  <a className="folio-button" href="#experience">Start the journey <ArrowRight size={17} aria-hidden="true" /></a>
+                  <a className="folio-text-link" href="#work">View selected work <ArrowUpRight size={16} aria-hidden="true" /></a>
+                </div>
+                <p className="arcade-location"><MapPin size={15} aria-hidden="true" /> {profile.location}</p>
               </div>
+              <p className="trail-scroll-hint"><ArrowDown size={15} aria-hidden="true" /> Scroll to run</p>
             </div>
-            <PixelWalker className="arcade-walker" />
-            <p className="arcade-location"><MapPin size={16} aria-hidden="true" /> {profile.location}</p>
-          </div>
-        </section>
-        <JourneyMap />
-        <Career />
-        <Projects />
-        <Skills />
-        <Research />
-        <Recognition />
+          </section>
+          <div className="trail-inline-map"><JourneyMap /></div>
+          <Career />
+          <Projects />
+          <Skills />
+          <Research />
+          <Recognition />
+          <Contact />
+        </JourneyTrail>
       </main>
-
-      <footer id="contact" className="folio-footer" aria-labelledby="contact-title" data-journey-chapter>
-        <div className="folio-wrap footer-layout">
-          <div>
-            <Checkpoint chapter="contact" />
-            <h2 id="contact-title">Get in touch</h2>
-            <a className="footer-email" href={'mailto:' + email}>{email} <ArrowUpRight size={21} aria-hidden="true" /></a>
-          </div>
-          <div>
-            <p>{profile.availability}</p>
-            <div className="folio-actions">
-              <a className="folio-text-link" href={github}><Github size={16} aria-hidden="true" /> GitHub</a>
-              <a className="folio-text-link" href={linkedin}><Linkedin size={16} aria-hidden="true" /> LinkedIn</a>
-              <a className="folio-text-link" href="/resume.pdf" download><Download size={16} aria-hidden="true" /> Résumé</a>
-            </div>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

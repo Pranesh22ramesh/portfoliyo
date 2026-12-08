@@ -1,6 +1,6 @@
 # Pranesh B R · Portfolio
 
-The arcade-themed homepage follows Pranesh’s education, internships, projects, technical skills, research, and credentials. The chapter links support direct navigation, and every project has a shareable case study. Developer World is available at `/world`.
+The homepage follows Pranesh’s portfolio along one horizontal trail. Scroll down or swipe up to run forward. Scroll up or swipe down to return to an earlier stop. The arrow keys, Back and Next buttons, and chapter menu also navigate the trail. The portfolio reads in order with reduced motion or JavaScript disabled, and every project has a shareable case study.
 
 ## Run locally
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Drive with WASD or the arrow keys. Use Space to brake, F to enter or exit, E to interact, M to open the map, R to reset the vehicle, and Escape for settings. Touch screens get a joystick and action buttons.
+Developer World is available at `/world`. Drive with WASD or the arrow keys. Use Space to brake, F to enter or exit, E to interact, M to open the map, R to reset the vehicle, and Escape for settings. Touch screens get a joystick and action buttons.
 
 ## Build and verify
 
