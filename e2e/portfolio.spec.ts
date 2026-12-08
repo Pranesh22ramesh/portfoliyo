@@ -43,7 +43,9 @@ test('recruiters can reach the work, résumé and credential evidence', async ({
   await expect(internships).toBeInViewport({ ratio: .95 });
   await expect(page.getByRole('region', { name: 'Technical skills' })).toContainText('SQL Server');
   await nav.getByRole('link', { name: 'Research', exact: true }).click();
-  await expect(page.locator('#research .trail-scene')).toHaveAttribute('src', '/journey/research-observatory.webp');
+  const observatory = page.locator('[data-world-district="research"]');
+  await expect(observatory.locator('img')).toHaveAttribute('src', '/journey/research-observatory.webp');
+  await expect(observatory).toHaveAttribute('data-district-visible');
   await page.getByRole('link', { name: 'View the results' }).click();
   await expect(page.getByRole('region', { name: 'Research results' })).toContainText('0.786');
   await page.getByText('Method and limitations', { exact: true }).click();
@@ -97,6 +99,8 @@ test('keyboard navigation and reduced motion work on mobile', async ({ page }) =
 
   await expect(page.locator('[data-trail]')).not.toHaveAttribute('data-pinned');
   await expect(page.locator('.trail-runner')).toBeHidden();
+  await expect(page.getByRole('link', { name: 'Start the journey' })).toBeVisible();
+  await expect(page.locator('[data-trail-run-control]')).toBeHidden();
   await expect(page.locator('.folio-scroll-progress')).toHaveCSS('display', 'none');
   await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -117,37 +121,107 @@ test('keyboard navigation and reduced motion work on mobile', async ({ page }) =
   await expect.poll(() => readingArea.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
 });
 
-test('scroll moves a single runner in both directions and settles on the next stop', async ({ page }) => {
+test('scroll moves through the same world in both directions without snapping to a stop', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const stage = page.locator('[data-trail-window]');
   const runner = page.locator('.trail-runner');
-  const renderedScenes = stage.locator('[data-scene-visible]');
+  const readingStop = stage.locator('[data-stop-reading]');
+  const roadside = stage.locator('[data-world-roadside]');
+  const campus = stage.locator('[data-world-district="experience"]');
   await expect(page.locator('[data-trail-count]')).toHaveText('01 / 17');
   await expect(runner).toHaveCount(1);
-  await expect(renderedScenes).toHaveCount(2);
+  await expect(readingStop).toHaveCount(1);
   await expect(runner.locator('.trail-sprite')).toHaveAttribute('src', '/journey/runner-sprite.webp');
   const start = (await runner.boundingBox())!;
+  const startRoad = await roadside.getAttribute('style');
 
   await page.mouse.move(1420, 850);
   await page.mouse.wheel(0, 122);
   await expect(stage).toHaveAttribute('data-direction', 'forward');
   await expect(stage).toHaveAttribute('data-running');
   await expect(runner.locator('.trail-sprite')).toHaveCSS('animation-name', 'trail-stride');
-  await expect(page.getByRole('region', { name: 'Experience & education' })).toBeInViewport({ ratio: .99 });
+  await expect(stage).not.toHaveAttribute('data-running');
+  expect(await page.evaluate(() => window.scrollY)).toBe(122);
+  await expect(readingStop).toHaveAttribute('id', 'start');
+  expect(await roadside.getAttribute('style')).not.toBe(startRoad);
+  const campusAtFirstScroll = (await campus.boundingBox())!.x;
+
+  await page.mouse.wheel(0, 93);
+  await expect(stage).toHaveAttribute('data-running');
+  await expect(stage).not.toHaveAttribute('data-running');
+  expect(await page.evaluate(() => window.scrollY)).toBe(215);
+  await expect(readingStop).toHaveCount(0);
+  await expect(campus).toHaveAttribute('data-district-visible');
+
+  await page.mouse.wheel(0, 97);
+  await expect(stage).toHaveAttribute('data-running');
+  await expect(stage).not.toHaveAttribute('data-running');
+  expect(await page.evaluate(() => window.scrollY)).toBe(312);
+  await expect(readingStop).toHaveAttribute('id', 'experience');
   await expect(page.locator('[data-trail-count]')).toHaveText('02 / 17');
-  await expect(renderedScenes).toHaveCount(2);
+  expect((await campus.boundingBox())!.x).toBeLessThan(campusAtFirstScroll);
+  await expect(stage.locator('[data-world-district="start"]')).toHaveAttribute('data-district-visible');
   await expect(stage.locator('[data-route-stop="experience"]')).toHaveAttribute('data-here');
   const forward = (await runner.boundingBox())!;
   expect(forward.x).toBeGreaterThan(start.x);
   expect(forward.y).toBe(start.y);
 
-  await page.mouse.wheel(0, -122);
+  await page.mouse.wheel(0, -312);
   await expect(stage).toHaveAttribute('data-direction', 'backward');
   await expect(page.locator('[data-trail-count]')).toHaveText('01 / 17');
   await expect(page.locator('#start')).toBeInViewport({ ratio: .99 });
   await expect(stage).not.toHaveAttribute('data-running');
   expect((await runner.boundingBox())!.x).toBeCloseTo(start.x, 1);
+});
+
+test('the runner advances from the first landmark to the finish and can pause or replay', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const stage = page.locator('[data-trail-window]');
+  const runner = stage.locator('.trail-runner');
+  await expect(page.locator('[data-trail-count]')).toHaveText('01 / 17');
+  await expect(stage).not.toHaveAttribute('data-running');
+  const start = (await runner.boundingBox())!;
+
+  await page.getByRole('link', { name: 'Run full route' }).click();
+  const pause = page.getByRole('button', { name: 'Pause run' });
+  await expect(pause).toBeFocused();
+  await expect(stage).toHaveAttribute('data-running');
+  await expect.poll(async () => (await runner.boundingBox())!.x).toBeGreaterThan(start.x + 20);
+
+  await page.keyboard.press('Space');
+  const resume = page.getByRole('button', { name: 'Resume run' });
+  await expect(resume).toBeFocused();
+  await expect(stage).not.toHaveAttribute('data-running');
+  const paused = (await runner.boundingBox())!;
+  expect(paused.x).toBeGreaterThan(start.x + 20);
+  expect(paused.y).toBe(start.y);
+
+  await resume.click();
+  await expect(pause).toBeVisible();
+  await expect.poll(async () => (await runner.boundingBox())!.x, { timeout: 24_000 }).toBeGreaterThan(start.x + 435);
+  await expect(stage).toHaveAttribute('data-running');
+  const replay = page.getByRole('button', { name: 'Run again' });
+  await expect(replay).toBeVisible({ timeout: 25_000 });
+  await expect(stage).not.toHaveAttribute('data-running');
+  await expect(stage.locator('[data-stop-reading]')).toHaveAttribute('id', 'contact');
+  const flag = stage.locator('[data-world-waypoint="contact"]');
+  await expect(flag).toHaveAttribute('data-waypoint-visible');
+  await expect(page.locator('[data-trail-count]')).toHaveText('17 / 17');
+  const finish = (await runner.boundingBox())!;
+  const finishFlag = (await flag.boundingBox())!;
+  expect(finish.x - start.x).toBeGreaterThan(880);
+  expect(finish.y).toBe(start.y);
+  expect(finishFlag.x - finish.x - finish.width).toBeGreaterThan(0);
+  expect(finishFlag.x - finish.x - finish.width).toBeLessThan(finish.width / 2);
+
+  await replay.click();
+  await expect(pause).toBeVisible();
+  await expect(page.locator('[data-trail-count]')).toHaveText('01 / 17');
+  await page.mouse.move(1410, 840);
+  await page.mouse.wheel(0, 92);
+  await expect(resume).toBeVisible();
 });
 
 test('the workflow graphic follows keyboard selection and respects reduced motion', async ({ page }) => {

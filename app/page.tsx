@@ -1,6 +1,5 @@
-import Image from 'next/image';
 import { ArrowDown, ArrowRight, ArrowUpRight, Download, MapPin } from 'lucide-react';
-import { JourneyMap, JourneyTrail } from '@/components/portfolio/ArcadeJourney';
+import { JourneyMap, JourneyTrail, RooftopArtwork } from '@/components/portfolio/ArcadeJourney';
 import { Career, Contact, Projects, Recognition, Research, Skills } from '@/components/portfolio/Sections';
 import { ThemeToggle } from '@/components/portfolio/Controls';
 import { FolioMotion } from '@/components/portfolio/FolioMotion';
@@ -43,10 +42,7 @@ export default function Home() {
       <main id="main" tabIndex={-1}>
         <JourneyTrail>
           <section className="arcade-hero" id="start" aria-labelledby="hero-title" tabIndex={-1} data-trail-panel="Karur" data-trail-group="start">
-            <picture className="arcade-hero-scene">
-              <source media="(max-width: 600px)" srcSet="/journey/karur-rooftops-mobile.webp" />
-              <Image src="/journey/karur-rooftops.webp" alt="" fill sizes="100vw" loading="eager" fetchPriority="high" />
-            </picture>
+            <RooftopArtwork className="arcade-hero-scene" />
             <div className="folio-wrap arcade-hero-inner">
               <div className="hero-copy">
                 <p className="folio-eyebrow hero-status"><i aria-hidden="true" /> Open to software engineering roles</p>
@@ -54,12 +50,16 @@ export default function Home() {
                 <p className="hero-role">Full stack developer</p>
                 <p className="hero-lede">I build web and mobile apps and explore applied machine learning. I’m pursuing an M.Sc. in Software Systems at Kongu Engineering College.</p>
                 <div className="folio-actions">
-                  <a className="folio-button" href="#experience">Start the journey <ArrowRight size={17} aria-hidden="true" /></a>
+                  <a className="folio-button" href="#experience" data-trail-run-start>
+                    <span className="trail-start-reading">Start the journey</span>
+                    <span className="trail-start-running">Run full route</span>
+                    <ArrowRight size={17} aria-hidden="true" />
+                  </a>
                   <a className="folio-text-link" href="#work">View selected work <ArrowUpRight size={16} aria-hidden="true" /></a>
                 </div>
                 <p className="arcade-location"><MapPin size={15} aria-hidden="true" /> {profile.location}</p>
               </div>
-              <p className="trail-scroll-hint"><ArrowDown size={15} aria-hidden="true" /> Scroll to run</p>
+              <p className="trail-scroll-hint"><ArrowDown size={15} aria-hidden="true" /> Scroll to explore</p>
             </div>
           </section>
           <div className="trail-inline-map"><JourneyMap /></div>

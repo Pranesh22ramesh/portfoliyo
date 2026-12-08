@@ -1,8 +1,18 @@
 'use client';
 
 import { useEffect } from 'react';
+import { createTrailCamera } from './trail-camera';
 
 const formatStop = (index: number) => String(index + 1).padStart(2, '0');
+const millisecondsPerStop = 2050;
+
+const playbackLabels = {
+  running: 'Pause run',
+  paused: 'Resume run',
+  finished: 'Run again',
+};
+
+type Playback = keyof typeof playbackLabels;
 
 export function FolioMotion() {
   useEffect(() => {
@@ -21,32 +31,31 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
   const chapterLinks = Array.from(home.querySelectorAll<HTMLAnchorElement>('[data-journey-link]'));
   const steps = Array.from(trail.querySelectorAll<HTMLAnchorElement>('[data-trail-prev], [data-trail-next]'));
   const routeStops = Array.from(stage.querySelectorAll<HTMLElement>('[data-route-stop]'));
-  const runner = stage.querySelector<HTMLElement>('.trail-runner');
-  const tiles = stage.querySelector<HTMLElement>('.trail-tiles');
   const progressBar = header.querySelector<HTMLElement>('.folio-scroll-progress');
   const label = trail.querySelector('[data-trail-label]');
   const count = trail.querySelector('[data-trail-count]');
   const directory = trail.querySelector<HTMLDetailsElement>('.trail-directory');
+  const runControl = trail.querySelector<HTMLButtonElement>('[data-trail-run-control]');
+  const runLabel = runControl?.querySelector('[data-trail-run-label]');
   const readingAreas = Array.from(trail.querySelectorAll<HTMLElement>('.trail-stop-scroll'));
   const motion = window.matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 480px)');
   const last = panels.length - 1;
   if (last < 1) return;
+  const camera = createTrailCamera(stage, panels);
 
   let pinned = false;
   let active = -1;
   let activeChapter: string | undefined;
   let position = 0;
-  let cameraPosition = -1;
-  let firstVisible = -1;
-  let viewportWidth = 0;
-  let cameraWidth = 0;
+  let lastFrameTime = 0;
   let start = 0;
   let step = 1;
-  let settled = 0;
   let destination: number | null = null;
   let frame = 0;
-  let settleTimer = 0;
   let runTimer = 0;
+  let playback: Playback | null = null;
+  let playbackPosition = 0;
+  let playbackFrameTime: number | undefined;
 
   const clamp = (value: number) => Math.max(0, Math.min(value, last));
 
@@ -57,10 +66,8 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
 
   function markActive(index: number) {
     if (index === active) return;
-    panels[active]?.removeAttribute('data-current-scene');
     active = index;
     const panel = panels[index];
-    panel.setAttribute('data-current-scene', '');
     panel.querySelectorAll('[data-folio-reveal]').forEach(element => element.setAttribute('data-reveal-visible', ''));
     const chapter = panel.dataset.trailGroup;
     if (chapter !== activeChapter) {
@@ -89,68 +96,51 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
 
   function stopRunning() {
     stage.removeAttribute('data-running');
-  }
-
-  function hideScene(panel: HTMLElement) {
-    panel.removeAttribute('data-scene-visible');
-    panel.style.removeProperty('transform');
-  }
-
-  function renderCamera(next: number) {
-    if (next === cameraPosition && viewportWidth === cameraWidth) return;
-    const first = Math.floor(next);
-    const second = Math.min(first + 1, last);
-    if (first !== firstVisible) {
-      if (firstVisible >= 0) {
-        for (const index of [firstVisible, Math.min(firstVisible + 1, last)]) {
-          if (index !== first && index !== second) hideScene(panels[index]);
-        }
-      }
-      for (let index = first; index <= second; index += 1) {
-        panels[index].setAttribute('data-scene-visible', '');
-      }
-      firstVisible = first;
-    }
-
-    for (let index = first; index <= second; index += 1) {
-      panels[index].style.transform = 'translate3d(' + (index - next) * 100 + '%, 0, 0)';
-    }
-    const progress = next / last;
-    if (runner) runner.style.transform = 'translate3d(' + progress * viewportWidth * .62 + 'px, 0, 0)';
-    if (tiles) tiles.style.transform = 'translate3d(' + -(next * 152 % 48) + 'px, 0, 0)';
-    if (progressBar) progressBar.style.transform = 'scaleX(' + progress + ')';
-    cameraPosition = next;
-    cameraWidth = viewportWidth;
+    runTimer = 0;
   }
 
   function resetCamera() {
-    panels.forEach(hideScene);
-    runner?.style.removeProperty('transform');
-    tiles?.style.removeProperty('transform');
+    camera.reset();
     progressBar?.style.removeProperty('transform');
-    firstVisible = -1;
-    cameraPosition = -1;
+    lastFrameTime = 0;
   }
 
   function navigate(index: number, behavior: ScrollBehavior = 'instant') {
-    window.clearTimeout(settleTimer);
-    settled = index;
     const top = start + index * step;
     destination = Math.abs(window.scrollY - top) > 1 ? index : null;
     window.scrollTo({ top, behavior });
     if (behavior === 'instant') update();
   }
 
-  function settle() {
-    const nearest = Math.round(position);
-    const distance = position - settled;
-    const next = nearest === settled && Math.abs(distance) >= .13
-      ? clamp(settled + Math.sign(distance)) : nearest;
-    if (Math.abs(position - next) > .006) navigate(next, 'smooth');
-    else settled = nearest;
+  function setPlayback(mode: Playback | null) {
+    playback = mode;
+    playbackFrameTime = undefined;
+    if (mode) stage.dataset.trailPlayback = mode;
+    else stage.removeAttribute('data-trail-playback');
+    if (!runControl) return;
+    runControl.hidden = mode === null;
+    if (mode) {
+      runControl.setAttribute('aria-label', playbackLabels[mode]);
+      if (runLabel) runLabel.textContent = playbackLabels[mode];
+    }
   }
 
-  function update() {
+  function pausePlayback() {
+    if (playback === 'running') setPlayback('paused');
+  }
+
+  function beginPlayback(fromStart = false) {
+    playbackPosition = clamp((window.scrollY - start) / step);
+    if (fromStart || playbackPosition >= last - .002) {
+      playbackPosition = 0;
+      navigate(0);
+    }
+    destination = null;
+    setPlayback('running');
+    requestUpdate();
+  }
+
+  function update(now?: number) {
     window.cancelAnimationFrame(frame);
     frame = 0;
     if (!pinned) {
@@ -161,24 +151,42 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
       return;
     }
 
-    const nextPosition = clamp((window.scrollY - start) / step);
-    renderCamera(nextPosition);
+    if (playback === 'running' && now !== undefined) {
+      const elapsed = Math.min(50, now - (playbackFrameTime ?? now));
+      playbackFrameTime = now;
+      playbackPosition = clamp(playbackPosition + elapsed / millisecondsPerStop);
+      window.scrollTo({ top: start + playbackPosition * step, behavior: 'instant' });
+      if (playbackPosition === last) setPlayback('finished');
+    }
 
-    if (Math.abs(nextPosition - position) > .002) {
-      const direction = nextPosition > position ? 'forward' : 'backward';
+    const target = clamp((window.scrollY - start) / step);
+    if (playback !== 'running' && playback !== 'finished' && target >= last - 1 / step) {
+      setPlayback('finished');
+    }
+    const difference = target - position;
+    const arrived = now === undefined || Math.abs(difference) < .002;
+    const elapsed = now && lastFrameTime ? Math.min(50, now - lastFrameTime) : 16;
+    const next = arrived ? target : position + difference * (1 - Math.exp(-elapsed / 57));
+    camera.draw(next);
+    if (progressBar && next !== position) progressBar.style.transform = `scaleX(${next / last})`;
+
+    if (!arrived || playback === 'running') {
+      const direction = playback === 'running' || difference > 0 ? 'forward' : 'backward';
       if (stage.dataset.direction !== direction) stage.dataset.direction = direction;
       if (!stage.hasAttribute('data-running')) stage.setAttribute('data-running', '');
-      window.clearTimeout(runTimer);
-      runTimer = window.setTimeout(stopRunning, 150);
+      if (runTimer) {
+        window.clearTimeout(runTimer);
+        runTimer = 0;
+      }
+      requestUpdate();
+    } else if (stage.hasAttribute('data-running') && !runTimer) {
+      runTimer = window.setTimeout(stopRunning, 92);
     }
-    position = nextPosition;
+    lastFrameTime = arrived ? 0 : now ?? 0;
+    position = next;
     markActive(Math.round(position));
 
     if (destination !== null && Math.abs(position - destination) <= .006) destination = null;
-    if (destination === null) {
-      window.clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(settle, 190);
-    }
   }
 
   function requestUpdate() {
@@ -189,11 +197,12 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
     if (!pinned) return;
     const headerHeight = header.offsetHeight;
     trail.style.setProperty('--trail-header', headerHeight + 'px');
-    viewportWidth = stage.clientWidth;
+    camera.measure(stage.clientWidth);
     start = trail.getBoundingClientRect().top + window.scrollY - headerHeight;
     const nextStep = Math.max(1, (trail.offsetHeight - stage.offsetHeight) / last);
     if (active >= 0 && Math.abs(nextStep - step) > 1) {
-      window.scrollTo({ top: start + (destination ?? position) * nextStep, behavior: 'instant' });
+      const current = playback === 'running' ? playbackPosition : destination ?? position;
+      window.scrollTo({ top: start + current * nextStep, behavior: 'instant' });
     }
     step = nextStep;
     requestUpdate();
@@ -210,7 +219,8 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
       navigate(Math.max(0, current));
     } else {
       destination = null;
-      window.clearTimeout(settleTimer);
+      setPlayback(null);
+      window.clearTimeout(runTimer);
       stopRunning();
       if (wasPinned) {
         resetCamera();
@@ -220,22 +230,37 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
     }
   }
 
-  function interrupt() {
-    if (destination === null) return;
+  function interrupt(event: Event) {
+    if (event.type === 'touchstart' && event.target instanceof Node && runControl?.contains(event.target)) return;
     destination = null;
-    settled = Math.round(position);
+    pausePlayback();
   }
 
   function followHash() {
     if (!pinned) return;
+    setPlayback(null);
     const index = panelForHash(window.location.hash);
     navigate(index < 0 ? 0 : index);
   }
 
   function onClick(event: MouseEvent) {
     if (!pinned || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-    const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="#"]') : null;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (runControl?.contains(target)) {
+      if (playback === 'running') pausePlayback();
+      else beginPlayback(playback === 'finished');
+      return;
+    }
+    if (target.closest('.trail-directory summary')) pausePlayback();
+    const link = target.closest<HTMLAnchorElement>('a[href^="#"]');
     if (!link) return;
+    if (link.hasAttribute('data-trail-run-start')) {
+      event.preventDefault();
+      beginPlayback(true);
+      runControl?.focus({ preventScroll: true });
+      return;
+    }
     const index = panelForHash(link.hash);
     if (index < 0) return;
 
@@ -244,7 +269,9 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
     if (window.location.hash !== link.hash) window.history.pushState(null, '', link.hash);
     if (directory?.open) directory.open = false;
     const isStep = steps.includes(link);
-    navigate(index, isStep && Math.abs(index - position) <= 1.5 ? 'smooth' : 'instant');
+    if (isStep) pausePlayback();
+    else setPlayback(null);
+    navigate(index, isStep ? 'smooth' : 'instant');
     if (!isStep) panels[index].focus({ preventScroll: true });
   }
 
@@ -252,7 +279,9 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
     const target = event.target;
     if (!pinned || !(target instanceof HTMLElement)) return;
     const index = panels.findIndex(panel => panel.contains(target));
-    if (index < 0 || index === destination || Math.abs(index - position) < .025) return;
+    if (index < 0) return;
+    pausePlayback();
+    if (index === destination || panels[index].hasAttribute('data-stop-reading')) return;
     navigate(index);
   }
 
@@ -263,8 +292,14 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
       directory.querySelector('summary')?.focus();
       return;
     }
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     if (event.target instanceof Element && event.target.closest('input, select, textarea, [contenteditable="true"]')) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+      const scrollKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'];
+      const scrollSpace = event.key === ' ' && event.target !== runControl;
+      if (event.key === 'Escape' || event.key === 'Tab' || scrollKeys.includes(event.key) || scrollSpace) pausePlayback();
+      return;
+    }
+    pausePlayback();
     event.preventDefault();
     navigate(clamp((destination ?? active) + (event.key === 'ArrowRight' ? 1 : -1)), 'smooth');
   }
@@ -306,8 +341,8 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
     resize.disconnect();
     readingResize.disconnect();
     window.cancelAnimationFrame(frame);
-    window.clearTimeout(settleTimer);
     window.clearTimeout(runTimer);
+    setPlayback(null);
     resetCamera();
     trail.removeAttribute('data-pinned');
     readingAreas.forEach(area => area.removeAttribute('tabindex'));

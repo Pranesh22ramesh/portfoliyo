@@ -52,7 +52,7 @@ export function Projects() {
       {selected.map(project => {
         const id = project === featured ? 'work' : 'work-' + project.id;
         return (
-          <JourneyStop key={id} id={id} chapter="work" label={project.title} scene="software-lab">
+          <JourneyStop key={id} id={id} chapter="work" label={project.title}>
             <article className="trail-panel trail-panel-split">
               <div className="trail-copy">
                 <p className="folio-eyebrow">Selected work · {caseStudies[project.id].stage}</p>
@@ -67,7 +67,7 @@ export function Projects() {
           </JourneyStop>
         );
       })}
-      <JourneyStop id="workflows" chapter="work" label="Project workflows" scene="software-lab">
+      <JourneyStop id="workflows" chapter="work" label="Project workflows">
         <div className="trail-panel trail-panel-wide"><WorkflowExplorer /></div>
       </JourneyStop>
     </>
@@ -76,7 +76,7 @@ export function Projects() {
 export function Career() {
   return (
     <>
-      <JourneyStop id="experience" chapter="experience" label="Education" scene="campus-at-dawn">
+      <JourneyStop id="experience" chapter="experience" label="Education">
         <div className="trail-panel trail-panel-split trail-education" id="about">
           <div className="trail-copy">
             <p className="folio-eyebrow">Karur to Kongu Engineering College</p>
@@ -94,7 +94,7 @@ export function Career() {
           </figure>
         </div>
       </JourneyStop>
-      <JourneyStop id="internships" chapter="experience" label="Internships" scene="campus-at-dawn">
+      <JourneyStop id="internships" chapter="experience" label="Internships">
         <div className="trail-panel">
           <p className="folio-eyebrow">Experience</p>
           <h2 id="internships-title">Internships</h2>
@@ -125,7 +125,7 @@ export function Skills() {
   ];
 
   return stages.map(({ id, title, groups }) => (
-    <JourneyStop key={id} id={id} chapter="skills" label={title} scene="software-lab">
+    <JourneyStop key={id} id={id} chapter="skills" label={title}>
       <div className="trail-panel">
         <p className="folio-eyebrow">Toolkit</p>
         <h2 id={id + '-title'}>{title}</h2>
@@ -142,7 +142,7 @@ export function Skills() {
 export function Research() {
   return (
     <>
-      <JourneyStop id="research" chapter="research" label="Research" scene="research-observatory">
+      <JourneyStop id="research" chapter="research" label="Research">
         <div className="trail-panel">
           <p className="folio-eyebrow">Software supply chain · Manuscript</p>
           <h2 id="research-title">Research</h2>
@@ -155,7 +155,7 @@ export function Research() {
           </div>
         </div>
       </JourneyStop>
-      <JourneyStop id="research-results" chapter="research" label="Research results" scene="research-observatory">
+      <JourneyStop id="research-results" chapter="research" label="Research results">
         <div className="trail-panel trail-panel-wide">
           <p className="folio-eyebrow">Package risk study</p>
           <h2 id="research-results-title">Research results</h2>
@@ -190,13 +190,13 @@ export function Research() {
 export function Recognition() {
   return (
     <>
-      <JourneyStop id="credentials" chapter="credentials" label="Credentials" scene="campus-at-dawn">
+      <JourneyStop id="credentials" chapter="credentials" label="Credentials">
         <div className="trail-panel trail-panel-wide">
           <h2 id="credentials-title">Credentials</h2>
           <CredentialGallery />
         </div>
       </JourneyStop>
-      <JourneyStop id="achievements" chapter="credentials" label="Achievements" scene="campus-at-dawn">
+      <JourneyStop id="achievements" chapter="credentials" label="Achievements">
         <div className="trail-panel trail-panel-wide">
           <h2 id="achievements-title">Achievements &amp; leadership</h2>
           <div className="recognition-grid">
@@ -212,7 +212,7 @@ export function Recognition() {
 
 export function Contact() {
   return (
-    <JourneyStop id="contact" chapter="contact" label="Contact" scene="karur-rooftops">
+    <JourneyStop id="contact" chapter="contact" label="Contact">
       <div className="trail-panel trail-contact">
         <p className="folio-eyebrow">Karur, Tamil Nadu</p>
         <h2 id="contact-title">Get in touch</h2>

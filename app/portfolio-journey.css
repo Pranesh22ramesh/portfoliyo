@@ -6,7 +6,10 @@
   --trail-clearance: 183px;
 }
 
-.folio-scroll-progress, .trail-ground, .trail-hud, .trail-scroll-hint, .trail-beacon { display: none; }
+.folio-scroll-progress, .trail-world, .trail-ground, .trail-hud, .trail-scroll-hint, .trail-beacon { display: none; }
+.trail-start-running { display: none; }
+.trail[data-pinned] .trail-start-reading { display: none; }
+.trail[data-pinned] .trail-start-running { display: inline; }
 .trail-window, .trail-stop, .arcade-hero { position: relative; }
 .trail-stop, .arcade-hero { isolation: isolate; }
 .trail-stop { background: #201530; }
@@ -24,19 +27,19 @@
   background: #1b1031;
 }
 
-.arcade-hero-scene, .trail-stop > .trail-scene {
+.arcade-hero-scene {
   position: absolute;
   z-index: -3;
   inset: 0;
   pointer-events: none;
 }
 
-.arcade-hero-scene img, .trail-stop .trail-scene {
+.arcade-hero-scene img {
   object-fit: cover;
   object-position: right 72%;
 }
 
-.arcade-hero::before, .arcade-hero::after, .trail-stop::before {
+.arcade-hero::before, .arcade-hero::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -129,13 +132,6 @@
 .journey-map a:focus-visible { outline-offset: -4px; }
 .journey-map-number { color: var(--accent); font: 700 .72rem/1 var(--display-font); }
 
-.trail-stop::before {
-  z-index: -2;
-  background: linear-gradient(90deg, #130c20cb, #20102b58 50%, #170e28a8), linear-gradient(0deg, #150c23d9, transparent 61%);
-}
-.trail-stop[data-trail-scene="campus-at-dawn"] .trail-scene { object-position: 65% 55%; }
-.trail-stop[data-trail-scene="software-lab"] .trail-scene { object-position: 82% 55%; }
-.trail-stop[data-trail-scene="research-observatory"] .trail-scene { object-position: 91% 58%; }
 .trail-stop-scroll { position: relative; }
 .trail-stop-inner {
   display: grid;
@@ -252,21 +248,26 @@
 }
 .trail[data-pinned] .trail-track {
   position: relative;
+  z-index: 1;
   height: 100%;
 }
 .trail[data-pinned] [data-trail-panel] {
   position: absolute;
   inset: 0;
   contain: paint;
+  background: transparent;
   transform: translateX(calc(100% + 1800px));
   opacity: 0;
   pointer-events: none;
 }
-.trail[data-pinned] [data-scene-visible] {
+.trail[data-pinned] [data-stop-reading] {
   opacity: 1;
   pointer-events: auto;
   will-change: transform;
 }
+.trail[data-pinned] [data-stop-reading] .trail-panel { animation: trail-board-arrival .19s ease-out both; }
+@keyframes trail-board-arrival { from { transform: translateY(8px); opacity: .8; } to { transform: none; opacity: 1; } }
+.trail[data-pinned] .arcade-hero-scene { display: none; }
 .trail[data-pinned] .trail-inline-map { display: none; }
 .trail[data-pinned] .trail-stop-scroll {
   height: calc(100% - var(--trail-clearance));
@@ -282,6 +283,93 @@
   right: 0;
   bottom: calc(var(--trail-hud-height) + var(--trail-floor-height) + 10px);
   display: inline-flex;
+}
+
+.trail[data-pinned] .trail-world {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: #171129;
+  pointer-events: none;
+}
+
+.trail-panorama {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+.trail-panorama::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #17102915, transparent 55%, #150d2580 89%, #160e29ba);
+}
+.trail-district {
+  position: absolute;
+  inset: 0 -16%;
+  visibility: hidden;
+  overflow: clip;
+}
+.trail-district[data-district-visible] { visibility: visible; will-change: transform; }
+.trail-district[data-district-entering] { mask-image: linear-gradient(90deg, transparent, #000 5.3%); }
+.trail-district-picture { position: absolute; inset: 0; }
+.trail-district img { object-fit: cover; object-position: 70% 70%; }
+[data-world-art="karur-rooftops"] img { object-position: right 85%; }
+[data-world-art="campus-at-dawn"] img { object-position: 63% 62%; }
+[data-world-art="research-observatory"] img { object-position: 90% 62%; }
+
+.trail-roadside {
+  position: absolute;
+  inset: auto auto calc(var(--trail-hud-height) + var(--trail-floor-height)) 0;
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+.trail-road-block {
+  position: relative;
+  flex: none;
+  width: max(268px, 34vw);
+  height: 68px;
+}
+.trail-railing {
+  position: absolute;
+  inset: auto 7% 0 0;
+  height: 25px;
+  border-top: 3px solid #785b86;
+  border-bottom: 4px solid #352742;
+  background: repeating-linear-gradient(90deg, #513858 0 5px, #251a37 5px 8px, transparent 8px 24px);
+  opacity: .77;
+}
+.trail-lantern {
+  position: absolute;
+  left: 27%;
+  bottom: 0;
+  width: 5px;
+  height: 63px;
+  background: #6d536f;
+  box-shadow: 2px 0 #291c36, -2px 0 #3f2f4f;
+}
+.trail-lantern::before, .trail-lantern::after { content: ''; position: absolute; }
+.trail-lantern::before { top: -3px; left: -7px; width: 19px; height: 7px; background: #48354f; box-shadow: 0 -3px #282137; }
+.trail-lantern::after { top: 4px; left: -4px; width: 13px; height: 10px; background: #ffd491; box-shadow: 0 3px #86604d, 2px 0 #745140, -2px 0 #745140; }
+.trail-planter {
+  position: absolute;
+  right: 13%;
+  bottom: 0;
+  width: 29px;
+  height: 13px;
+  background: #704a64;
+  box-shadow: 0 4px #42314f, 0 -2px #a27d81;
+}
+.trail-planter::before {
+  content: '';
+  position: absolute;
+  inset: auto 3px 13px;
+  height: 19px;
+  clip-path: polygon(0 45%, 14% 45%, 14% 25%, 34% 25%, 34% 4%, 64% 4%, 64% 20%, 87% 20%, 87% 45%, 100% 45%, 100% 100%, 0 100%);
+  background: #495d64;
+  box-shadow: inset 6px -3px #343b51;
 }
 
 .folio-home:has(.trail[data-pinned]) .folio-scroll-progress {
@@ -363,18 +451,18 @@
   to { transform: translate(-31px, -13px); opacity: 0; }
 }
 
-.trail[data-pinned] .trail-beacon {
+.trail-beacon[data-waypoint-visible] {
   display: block;
   position: absolute;
-  right: clamp(19px, 8vw, 115px);
+  left: 0;
   bottom: calc(var(--trail-hud-height) + var(--trail-floor-height));
   width: 38px;
   height: 50px;
   pointer-events: none;
 }
-[data-trail-group="work"] .trail-beacon, [data-trail-group="contact"] .trail-beacon { --beacon-light: #c3f580; }
-[data-trail-group="research"] .trail-beacon { --beacon-light: #65edda; }
-[data-trail-group="credentials"] .trail-beacon { --beacon-light: #f5a9dc; }
+[data-world-waypoint="work"], [data-world-waypoint="contact"] { --beacon-light: #c3f580; }
+[data-world-waypoint="research"] { --beacon-light: #65edda; }
+[data-world-waypoint="credentials"] { --beacon-light: #f5a9dc; }
 .trail-beacon::before, .trail-beacon::after { content: ''; position: absolute; bottom: 0; background: #8a6c9e; }
 .trail-beacon::before { left: 5px; width: 4px; height: 48px; box-shadow: 2px 0 #31233d; }
 .trail-beacon::after { left: 0; width: 14px; height: 4px; box-shadow: 0 -3px #4a3658; }
@@ -387,7 +475,10 @@
   background: var(--beacon-light, #f6c388);
   clip-path: polygon(0 0, 78% 0, 78% 25%, 100% 25%, 100% 60%, 87% 60%, 87% 100%, 0 100%);
 }
-[data-current-scene] .trail-beacon i { animation: trail-beacon .48s steps(4, end) both; }
+[data-world-waypoint="contact"] i {
+  background: repeating-conic-gradient(#e0fac3 0 25%, #302342 0 50%) 0 0 / 8px 8px;
+}
+[data-waypoint-near] i { animation: trail-beacon .48s steps(4, end) both; }
 @keyframes trail-beacon { from { transform: translateY(6px); opacity: .58; } to { transform: none; opacity: 1; } }
 
 .trail[data-pinned] .trail-hud {
@@ -426,7 +517,7 @@
 .trail-route [data-visited] { background: var(--accent); border-color: var(--accent); }
 .trail-route [data-here] { background: var(--amber); border-color: var(--amber); transform: scale(1.45); }
 
-.folio .trail-step, .trail-directory summary {
+.folio .trail-step, .trail-directory summary, .trail-run-control {
   display: inline-flex;
   min-width: 44px;
   min-height: 44px;
@@ -441,12 +532,22 @@
   font-weight: 700;
 }
 .folio .trail-step[data-trail-next] { border-color: var(--accent); color: var(--accent); }
-.folio .trail-step:hover:not([aria-disabled="true"]), .trail-directory summary:hover { border-color: var(--accent); color: var(--accent); }
+.folio .trail-step:hover:not([aria-disabled="true"]), .trail-directory summary:hover, .trail-run-control:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .folio .trail-step[aria-disabled="true"] { color: var(--muted); border-color: var(--rule); cursor: default; }
+.trail-hud-tools { display: flex; align-items: center; gap: 7px; }
+.folio .trail-run-control { min-width: 119px; cursor: pointer; font-size: .83rem; font-weight: 700; }
+.trail-run-control[hidden], .trail-run-pause, .trail-run-replay, .trail-directory-icon { display: none; }
+[data-trail-playback="running"] .trail-run-pause,
+[data-trail-playback="finished"] .trail-run-replay { display: block; }
+[data-trail-playback="running"] .trail-run-play,
+[data-trail-playback="finished"] .trail-run-play { display: none; }
 .trail-directory { position: relative; }
 .trail-directory summary { cursor: pointer; list-style: none; }
 .trail-directory summary::-webkit-details-marker { display: none; }
-.trail-directory[open] summary svg { transform: rotate(180deg); }
+.trail-directory[open] .trail-directory-chevron { transform: rotate(180deg); }
 .trail-directory .journey-map {
   position: absolute;
   right: 0;
@@ -468,6 +569,7 @@
     background: linear-gradient(180deg, #11091fee 0%, #140b24d9 48%, #150c2850 76%, #11091d76), linear-gradient(90deg, #160b2aa0, transparent 90%);
   }
   .arcade-hero-scene img { object-position: right bottom; }
+  [data-world-art="karur-rooftops"] img { object-position: right bottom; }
   .hero-copy h1 { margin-top: 15px; font-size: clamp(2.68rem, 10.6vw, 5.3rem); }
   .trail[data-pinned] .arcade-hero-inner { align-content: start; padding-top: clamp(25px, 6.2vh, 62px); }
   .journey-map ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -480,10 +582,22 @@
   .trail-project-artwork { max-width: 490px; }
   .trail-panel h2 { font-size: clamp(1.72rem, 5.1vw, 2.75rem); }
   .trail-directory .journey-map { right: -43px; }
+  .folio [data-trail-playback] .trail-run-control, [data-trail-playback] .trail-directory summary {
+    min-width: 44px;
+    padding-inline: 0;
+  }
+  [data-trail-playback] .trail-directory-icon { display: block; }
+  [data-trail-playback] .trail-directory summary span,
+  [data-trail-playback] .trail-directory-chevron,
+  .trail-run-control span { display: none; }
+  [data-trail-playback] .trail-directory .journey-map { right: -84px; }
   .trail-position { gap: 7px; }
   .trail-hud-inner { grid-template-columns: auto minmax(0, 1fr) auto auto; }
   .trail-route { display: none; }
-  .trail[data-pinned] .trail-beacon { scale: .76; transform-origin: bottom right; }
+  .trail-beacon[data-waypoint-visible] { width: 31px; height: 42px; }
+  .trail-beacon::before { left: 3px; width: 3px; height: 40px; }
+  .trail-beacon::after { width: 12px; height: 3px; }
+  .trail-beacon i { left: 6px; top: 5px; width: 22px; height: 13px; }
 }
 
 @media (max-width: 465px) {
@@ -494,6 +608,7 @@
   .arcade-location svg, .trail-scroll-hint svg { width: 12px; }
   .trail-hud-inner { gap: 7px; }
   .trail-step span { display: none; }
+  .journey-map a { flex-direction: column; gap: 5px; padding-inline: 4px; }
   .trail-directory summary { padding-inline: 7px; }
   .trail-directory summary svg { width: 13px; }
   .trail-position { display: grid; gap: 3px; align-content: center; }
