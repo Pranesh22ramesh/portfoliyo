@@ -1,12 +1,20 @@
 /* Illustrated journey. The same content reads top to bottom before the trail is enabled. */
 .trail {
-  --trail-step: clamp(240px, 53dvh, 430px);
-  --trail-hud-height: 61px;
+  --trail-step: clamp(190px, 53svh, 430px);
+  --trail-hud-panel-height: 61px;
+  --trail-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --trail-hud-height: calc(var(--trail-hud-panel-height) + var(--trail-safe-bottom));
   --trail-floor-height: 23px;
-  --trail-clearance: 183px;
+  --trail-runner-width: clamp(52px, 6.1vw, 76px);
+  --trail-clearance: calc(var(--trail-hud-height) + var(--trail-floor-height) + var(--trail-runner-width) * 62 / 48 + 3px);
 }
 
 .folio-scroll-progress, .trail-world, .trail-ground, .trail-hud, .trail-scroll-hint, .trail-beacon { display: none; }
+.trail-touch-hint { display: none; }
+@media (pointer: coarse) {
+  .trail-pointer-hint { display: none; }
+  .trail-touch-hint { display: inline; }
+}
 .trail-start-running { display: none; }
 .trail[data-pinned] .trail-start-reading { display: none; }
 .trail[data-pinned] .trail-start-running { display: inline; }
@@ -80,6 +88,7 @@
 .hero-copy h1 span {
   display: block;
   margin-top: 9px;
+  white-space: nowrap;
   color: var(--accent);
   text-shadow: 4px 5px 0 #190d279e, 0 0 23px #a7ff6a3d;
 }
@@ -245,6 +254,7 @@
   height: calc(100dvh - var(--trail-header));
   overflow: clip;
   isolation: isolate;
+  touch-action: pan-y pinch-zoom;
 }
 .trail[data-pinned] .trail-track {
   position: relative;
@@ -277,7 +287,8 @@
 }
 .trail[data-pinned] .trail-stop-scroll:focus-visible { outline-offset: -3px; }
 .trail[data-pinned] .trail-stop-inner { min-height: 100%; padding-block: clamp(19px, 3.5vh, 43px); }
-.trail[data-pinned] .arcade-hero-inner { min-height: 100%; padding-block: 28px calc(var(--trail-clearance) + 42px); }
+.trail[data-pinned] .arcade-hero-inner { min-height: 100%; padding-block: 28px 36px; }
+.trail-hero-guide { position: absolute; inset: 0; pointer-events: none; }
 .trail[data-pinned] .trail-scroll-hint {
   position: absolute;
   right: 0;
@@ -414,7 +425,7 @@
   position: absolute;
   z-index: 1;
   inset: auto auto calc(var(--trail-floor-height) - 5px) 19%;
-  width: clamp(52px, 6.1vw, 76px);
+  width: var(--trail-runner-width);
   translate: -50% 0;
   will-change: transform;
 }
@@ -492,7 +503,9 @@
 }
 
 .trail-hud-inner {
-  min-height: inherit;
+  position: relative;
+  min-height: var(--trail-hud-height);
+  padding-bottom: var(--trail-safe-bottom);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) minmax(132px, 25%) auto auto;
   align-items: center;
@@ -539,20 +552,20 @@
 .folio .trail-step[aria-disabled="true"] { color: var(--muted); border-color: var(--rule); cursor: default; }
 .trail-hud-tools { display: flex; align-items: center; gap: 7px; }
 .folio .trail-run-control { min-width: 119px; cursor: pointer; font-size: .83rem; font-weight: 700; }
-.trail-run-control[hidden], .trail-run-pause, .trail-run-replay, .trail-directory-icon { display: none; }
+.trail-window:not([data-trail-playback]) .trail-run-control,
+.trail-run-pause, .trail-run-replay, .trail-directory-icon { display: none; }
 [data-trail-playback="running"] .trail-run-pause,
 [data-trail-playback="finished"] .trail-run-replay { display: block; }
 [data-trail-playback="running"] .trail-run-play,
 [data-trail-playback="finished"] .trail-run-play { display: none; }
-.trail-directory { position: relative; }
 .trail-directory summary { cursor: pointer; list-style: none; }
 .trail-directory summary::-webkit-details-marker { display: none; }
 .trail-directory[open] .trail-directory-chevron { transform: rotate(180deg); }
 .trail-directory .journey-map {
   position: absolute;
   right: 0;
-  bottom: calc(100% + 14px);
-  width: min(380px, calc(100vw - 48px));
+  bottom: calc(100% + 9px);
+  width: min(380px, 100%);
   padding: 8px;
   border: 1px solid var(--control-border);
   background: var(--paper);
@@ -563,7 +576,7 @@
 .trail-directory .journey-map li:nth-child(n + 4) { border-top: 1px solid var(--rule); }
 
 @media (max-width: 760px) {
-  .trail { --trail-hud-height: 55px; --trail-floor-height: 17px; --trail-clearance: 136px; }
+  .trail { --trail-floor-height: 17px; }
   .arcade-hero-inner { min-height: 620px; align-content: start; padding-block: 41px 125px; }
   .arcade-hero::before {
     background: linear-gradient(180deg, #11091fee 0%, #140b24d9 48%, #150c2850 76%, #11091d76), linear-gradient(90deg, #160b2aa0, transparent 90%);
@@ -581,23 +594,26 @@
   .trail-education .folio-eyebrow { position: absolute; inset: 25px 85px auto 20px; }
   .trail-project-artwork { max-width: 490px; }
   .trail-panel h2 { font-size: clamp(1.72rem, 5.1vw, 2.75rem); }
-  .trail-directory .journey-map { right: -43px; }
-  .folio [data-trail-playback] .trail-run-control, [data-trail-playback] .trail-directory summary {
-    min-width: 44px;
-    padding-inline: 0;
-  }
-  [data-trail-playback] .trail-directory-icon { display: block; }
-  [data-trail-playback] .trail-directory summary span,
-  [data-trail-playback] .trail-directory-chevron,
-  .trail-run-control span { display: none; }
-  [data-trail-playback] .trail-directory .journey-map { right: -84px; }
-  .trail-position { gap: 7px; }
-  .trail-hud-inner { grid-template-columns: auto minmax(0, 1fr) auto auto; }
-  .trail-route { display: none; }
   .trail-beacon[data-waypoint-visible] { width: 31px; height: 42px; }
   .trail-beacon::before { left: 3px; width: 3px; height: 40px; }
   .trail-beacon::after { width: 12px; height: 3px; }
   .trail-beacon i { left: 6px; top: 5px; width: 22px; height: 13px; }
+}
+
+@media (max-width: 760px), (max-height: 550px) {
+  .trail { --trail-hud-panel-height: 55px; }
+  .folio .trail-run-control, .trail-directory summary { min-width: 44px; padding-inline: 0; }
+  .trail-window:not([data-trail-playback]) .trail-run-control {
+    display: inline-flex;
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--paper);
+  }
+  .trail-directory-icon { display: block; }
+  .trail-directory summary span, .trail-directory-chevron, .trail-run-control span { display: none; }
+  .trail-position { gap: 7px; }
+  .trail-hud-inner { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  .trail-route { display: none; }
 }
 
 @media (max-width: 465px) {
@@ -609,8 +625,6 @@
   .trail-hud-inner { gap: 7px; }
   .trail-step span { display: none; }
   .journey-map a { flex-direction: column; gap: 5px; padding-inline: 4px; }
-  .trail-directory summary { padding-inline: 7px; }
-  .trail-directory summary svg { width: 13px; }
   .trail-position { display: grid; gap: 3px; align-content: center; }
   .trail-position > span { font-size: .68rem; }
   .trail-position > strong { font-size: .73rem; }
@@ -621,16 +635,74 @@
 }
 
 @media (max-height: 650px) {
-  .trail[data-pinned] .arcade-hero-inner { padding-top: 26px; }
+  .trail { --trail-runner-width: clamp(40px, 6.1vw, 62px); }
+  .trail[data-pinned] .arcade-hero-inner { padding-block: 21px; }
   .trail[data-pinned] .hero-copy h1 { font-size: clamp(2.32rem, 7.5vw, 4.6rem); }
   .trail[data-pinned] .hero-copy h1 span { margin-top: 6px; }
   .trail[data-pinned] .hero-lede { margin-top: 8px; }
   .trail[data-pinned] .arcade-hero .folio-actions { margin-top: 11px; }
   .trail[data-pinned] .arcade-location { margin-top: 10px; }
   .trail[data-pinned] .trail-stop-inner { padding-block: 13px; }
+  .trail[data-pinned] .trail-scroll-hint { display: none; }
+}
+
+@media (max-height: 500px) {
+  .trail {
+    --trail-hud-panel-height: 50px;
+    --trail-floor-height: 14px;
+    --trail-runner-width: 40px;
+  }
+  .trail[data-pinned] .arcade-hero-inner { padding-block: 12px; }
+  .trail[data-pinned] .hero-copy h1 {
+    margin-block: 9px 10px;
+    font-size: clamp(1.85rem, 5.3vw, 2.75rem);
+    line-height: .98;
+  }
+  .trail[data-pinned] .hero-copy h1 span { display: inline; margin-top: 0; }
+  .trail[data-pinned] .hero-lede { font-size: .9rem; line-height: 1.45; }
+  .trail[data-pinned] .hero-role { font-size: 1.06rem; }
+  .trail[data-pinned] .arcade-location { margin-top: 6px; font-size: .65rem; }
+  .trail[data-pinned] .trail-panel:not(.trail-education) { padding-block: 16px; }
+  .trail[data-pinned] .trail-panel h2 { font-size: clamp(1.45rem, 4vw, 2.5rem); }
+  .trail-beacon[data-waypoint-visible] { height: 39px; }
+  .trail-beacon::before { height: 37px; }
+}
+
+@media (max-height: 500px) and (min-width: 540px) {
+  html:has(.folio-home) { scroll-padding-top: calc(57px + env(safe-area-inset-top, 0px)); }
+  .folio-home .header-layout { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 52px; padding: 0; }
+  .folio-home .folio-header nav { grid-column: 2; grid-row: 1; justify-content: center; gap: clamp(10px, 2.5vw, 26px); border: 0; }
+  .folio-home .folio-header nav a { font-size: .8rem; }
+  .trail[data-pinned] .arcade-hero-inner { align-content: center; }
+  .trail[data-pinned] .hero-copy {
+    display: grid;
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    gap: clamp(14px, 4vw, 34px);
+    align-items: center;
+    width: min(100%, 725px);
+  }
+  .trail[data-pinned] .hero-copy h1 { font-size: clamp(1.6rem, 4.5vw, 2.45rem); }
+  .trail[data-pinned] .hero-lede { margin-top: 0; }
+  .trail[data-pinned] .arcade-hero .folio-actions { gap: 4px 12px; }
+  .trail[data-pinned] .arcade-hero .folio-actions > a { font-size: .79rem; }
+  .trail[data-pinned] .arcade-hero .folio-button { padding-inline: 9px; }
+}
+
+@media (max-height: 500px) and (min-width: 540px) and (max-width: 690px) {
+  .folio-home .folio-brand-name { display: none; }
+}
+
+@media (max-width: 365px), (max-height: 500px) and (min-width: 540px) and (max-width: 660px) {
+  .trail[data-pinned] .arcade-hero .folio-actions {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 8px;
+  }
+  .trail[data-pinned] .arcade-hero .folio-text-link { min-width: 0; justify-content: center; }
 }
 
 @media (max-width: 365px) {
+  .arcade-hero .folio-actions > a { font-size: .8rem; gap: 6px; }
   .arcade-hero .folio-text-link { padding-inline: 6px; background: #140d23d9; }
   .trail-panel { padding-inline: 15px; }
   .trail-education .folio-eyebrow { inset-inline-start: 15px; }

@@ -1,6 +1,6 @@
 # Pranesh B R · Portfolio
 
-The homepage takes Pranesh’s portfolio through one continuous side-scrolling world. Select **Run full route** to follow the runner from Karur to the finish flag, with **Pause run** and **Resume run** available along the way. You can also scroll down or swipe up to run forward, and reverse the gesture to run back. Back, Next, the arrow keys, and chapter links take you directly to checkpoints. Visitors who prefer reduced motion or disable JavaScript get a regular reading layout with the same content and case studies.
+The homepage takes Pranesh’s portfolio through one continuous side-scrolling world. Select **Run full route** to follow the runner from Karur to the finish flag, with **Pause run** and **Resume run** available along the way. The phone controls stay available in portrait and landscape. Scroll down or swipe up to run forward, and reverse the gesture to run back. Back, Next, the arrow keys, and chapter links take you directly to checkpoints. Visitors who prefer reduced motion or disable JavaScript get a regular reading layout with the same content and case studies.
 
 ## Run locally
 

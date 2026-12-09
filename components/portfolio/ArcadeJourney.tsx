@@ -128,11 +128,11 @@ export function JourneyTrail({ children }: { children: ReactNode }) {
                 </summary>
                 <JourneyMap />
               </details>
-              <button className="trail-run-control" type="button" data-trail-run-control hidden aria-label="Pause run">
+              <button className="trail-run-control" type="button" data-trail-run-control aria-label="Run full route">
                 <Pause className="trail-run-pause" size={17} aria-hidden="true" />
                 <Play className="trail-run-play" size={17} aria-hidden="true" />
                 <RotateCcw className="trail-run-replay" size={17} aria-hidden="true" />
-                <span data-trail-run-label>Pause run</span>
+                <span data-trail-run-label>Run full route</span>
               </button>
             </div>
             <a className="trail-step" data-trail-next href="#experience" aria-label="Next stop">

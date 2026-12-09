@@ -224,6 +224,58 @@ test('the runner advances from the first landmark to the finish and can pause or
   await expect(resume).toBeVisible();
 });
 
+test('the touch run keeps its place through rotation and finishes on a short phone screen', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 568, height: 320 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 1,
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto('/');
+    const stage = page.locator('[data-trail-window]');
+    const controls = page.getByRole('navigation', { name: 'Journey controls' });
+    const runner = stage.locator('.trail-runner');
+    const count = stage.locator('[data-trail-count]');
+    const progress = () => page.locator('.folio-scroll-progress').evaluate(element =>
+      new DOMMatrixReadOnly(getComputedStyle(element).transform).a,
+    );
+
+    await expect(count).toHaveText('01 / 17');
+    await expect(runner).toBeInViewport({ ratio: .99 });
+    await expect(page.getByRole('link', { name: 'View selected work' })).toBeInViewport({ ratio: .95 });
+    const start = controls.getByRole('button', { name: 'Run full route' });
+    await expect(start).toBeInViewport({ ratio: .99 });
+    await start.tap();
+    await expect(stage).toHaveAttribute('data-trail-playback', 'running');
+    await expect.poll(progress, { timeout: 8_000 }).toBeGreaterThan(.075);
+    const beforeRotation = await progress();
+
+    await page.setViewportSize({ width: 390, height: 700 });
+    await expect(stage).toHaveAttribute('data-trail-playback', 'running');
+    await expect.poll(progress).toBeGreaterThan(beforeRotation + .025);
+    await controls.getByRole('button', { name: 'Pause run' }).tap();
+    await expect(stage).toHaveAttribute('data-trail-playback', 'paused');
+    await expect(stage).not.toHaveAttribute('data-running');
+    const beforeResize = await progress();
+
+    await page.setViewportSize({ width: 320, height: 480 });
+    const resume = controls.getByRole('button', { name: 'Resume run' });
+    await expect(resume).toBeInViewport({ ratio: .99 });
+    await expect.poll(progress).toBeCloseTo(beforeResize, 2);
+    await resume.tap();
+    await expect(controls.getByRole('button', { name: 'Run again' })).toBeInViewport({ ratio: .99, timeout: 42_000 });
+    await expect(count).toHaveText('17 / 17');
+    await expect(stage.locator('#contact[data-stop-reading]')).toHaveCSS('opacity', '1');
+    await expect(stage.locator('[data-world-waypoint="contact"]')).toBeInViewport({ ratio: .9 });
+    await expect(runner).toBeInViewport({ ratio: .99 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  } finally {
+    await context.close();
+  }
+});
+
 test('the workflow graphic follows keyboard selection and respects reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/#workflows');

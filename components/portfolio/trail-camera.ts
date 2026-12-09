@@ -35,12 +35,13 @@ export function createTrailCamera(stage: HTMLElement, stops: HTMLElement[]) {
     if (!stop) return;
     stop.removeAttribute('data-stop-reading');
     stop.style.removeProperty('transform');
+    stop.style.removeProperty('opacity');
   }
 
   function drawStop(position: number) {
     const index = Math.round(position);
     const offset = index - position;
-    const readingRange = reading === index ? .43 : .38;
+    const readingRange = .45;
     if (Math.abs(offset) > readingRange) {
       hideStop(reading);
       reading = -1;
@@ -53,6 +54,8 @@ export function createTrailCamera(stage: HTMLElement, stops: HTMLElement[]) {
       stop.setAttribute('data-stop-reading', '');
     }
     pan(stop, Math.min(width * .11, 96) * offset);
+    const exposure = unit((readingRange - Math.abs(offset)) / .15);
+    stop.style.opacity = String(exposure * exposure * (3 - 2 * exposure));
   }
 
   function drawDistricts(position: number) {
