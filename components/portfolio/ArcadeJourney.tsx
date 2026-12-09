@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
-import { ArrowLeft, ArrowRight, ChevronUp, Map, Pause, Play, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUp, Diamond, Flag, Map, Pause, Play, RotateCcw } from 'lucide-react';
 
 const chapters = [
   { id: 'experience', label: 'Journey' },
@@ -21,6 +21,8 @@ const districts = [
   { id: 'credentials', art: 'campus-at-dawn' },
   { id: 'contact', art: 'karur-rooftops' },
 ] as const;
+
+const tokenStops = chapters.filter(({ id }) => id !== 'contact');
 
 export function RooftopArtwork({ className }: { className: string }) {
   return (
@@ -95,39 +97,58 @@ function JourneyWorld() {
 export function JourneyTrail({ children }: { children: ReactNode }) {
   return (
     <div className="trail" data-trail>
-      <div className="trail-window" data-trail-window>
+      <div className="trail-window" data-trail-window role="region" aria-label="Portfolio trail">
         <JourneyWorld />
         <div className="trail-track">{children}</div>
         <div className="trail-ground" aria-hidden="true">
           <span className="trail-platform"><span className="trail-tiles" /></span>
+          {tokenStops.map(({ id }) => (
+            <span className="trail-token" data-trail-token={id} key={id}><i /></span>
+          ))}
           <div className="trail-runner">
             <span className="trail-dust"><i /><i /><i /></span>
             <span className="trail-pixel-clip">
-              <Image className="trail-sprite" src="/journey/runner-sprite.webp" alt="" width={240} height={62} draggable={false} />
+              <Image className="trail-sprite" src="/journey/runner-sprite.webp" alt="" width={240} height={62} loading="eager" draggable={false} />
             </span>
           </div>
         </div>
+        <p className="trail-finish" aria-hidden="true"><Flag size={15} /> Finish reached</p>
+        <span className="sr-only" role="status" data-trail-announcement />
         <nav className="trail-hud" aria-label="Journey controls">
           <div className="folio-wrap trail-hud-inner">
             <a className="trail-step" data-trail-prev href="#start" aria-label="Back to previous stop">
               <ArrowLeft size={18} aria-hidden="true" /> <span>Back</span>
             </a>
-            <span className="trail-position">
-              <span data-trail-count />
-              <strong data-trail-label />
-            </span>
+            <details className="trail-directory">
+              <summary aria-label="Chapters">
+                <span className="trail-position">
+                  <span className="trail-tallies">
+                    <span data-trail-count />
+                    <span className="trail-token-meter" title="Trail tokens">
+                      <Diamond size={11} aria-hidden="true" /> <span data-trail-token-count>0/{tokenStops.length}</span>
+                    </span>
+                  </span>
+                  <strong data-trail-label />
+                </span>
+                <Map className="trail-directory-icon" size={17} aria-hidden="true" />
+              </summary>
+              <div className="trail-menu">
+                <JourneyMap />
+                <p>
+                  <span className="trail-pointer-hint">Hold A or D to run. Press W or Space to jump. </span>
+                  <span className="trail-touch-hint">Swipe to run. Tap the up arrow to jump. </span>
+                  Jump through the floating tokens to collect them.
+                </p>
+              </div>
+            </details>
             <div className="trail-route" aria-hidden="true">
               <span data-route-stop="start" />
               {chapters.map(({ id }) => <span key={id} data-route-stop={id} />)}
             </div>
             <div className="trail-hud-tools">
-              <details className="trail-directory">
-                <summary aria-label="Chapters">
-                  <Map className="trail-directory-icon" size={17} aria-hidden="true" />
-                  <span>Chapters</span> <ChevronUp className="trail-directory-chevron" size={15} aria-hidden="true" />
-                </summary>
-                <JourneyMap />
-              </details>
+              <button className="trail-jump-control" type="button" data-trail-jump aria-label="Jump">
+                <ArrowUp size={18} aria-hidden="true" /> <span>Jump</span>
+              </button>
               <button className="trail-run-control" type="button" data-trail-run-control aria-label="Run full route">
                 <Pause className="trail-run-pause" size={17} aria-hidden="true" />
                 <Play className="trail-run-play" size={17} aria-hidden="true" />

@@ -48,7 +48,7 @@ export default function Home() {
             <div className="trail-stop-scroll arcade-hero-scroll">
               <div className="folio-wrap arcade-hero-inner">
                 <div className="hero-copy">
-                  <div>
+                  <div className="hero-intro">
                     <p className="folio-eyebrow hero-status"><i aria-hidden="true" /> Open to software engineering roles</p>
                     <h1 id="hero-title">Pranesh <span>B R</span></h1>
                     <p className="hero-role">Full stack developer</p>
@@ -71,8 +71,8 @@ export default function Home() {
             <div className="folio-wrap trail-hero-guide">
               <p className="trail-scroll-hint">
                 <ArrowDown size={15} aria-hidden="true" />
-                <span className="trail-pointer-hint">Scroll to explore</span>
-                <span className="trail-touch-hint">Swipe up to run</span>
+                <span className="trail-pointer-hint">Scroll or click the trail to play with A / D</span>
+                <span className="trail-touch-hint">Swipe to run · Tap ↑ to jump</span>
               </p>
             </div>
           </section>

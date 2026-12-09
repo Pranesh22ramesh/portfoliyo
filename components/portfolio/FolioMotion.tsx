@@ -5,6 +5,9 @@ import { createTrailCamera } from './trail-camera';
 
 const formatStop = (index: number) => String(index + 1).padStart(2, '0');
 const millisecondsPerStop = 2050;
+const keyboardMillisecondsPerStop = 920;
+const jumpDuration = 620;
+const movementKeys: Partial<Record<string, -1 | 1>> = { a: -1, d: 1 };
 
 const playbackLabels = {
   idle: 'Run full route',
@@ -37,6 +40,7 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
   const count = trail.querySelector('[data-trail-count]');
   const directory = trail.querySelector<HTMLDetailsElement>('.trail-directory');
   const runControl = trail.querySelector<HTMLButtonElement>('[data-trail-run-control]');
+  const jumpControl = trail.querySelector<HTMLButtonElement>('[data-trail-jump]');
   const runLabel = runControl?.querySelector('[data-trail-run-label]');
   const readingAreas = Array.from(trail.querySelectorAll<HTMLElement>('.trail-stop-scroll'));
   const motion = window.matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 260px)');
@@ -48,14 +52,15 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
   let active = -1;
   let activeChapter: string | undefined;
   let position = 0;
-  let lastFrameTime = 0;
+  let lastFrameTime: number | undefined;
   let start = 0;
   let step = 1;
   let destination: number | null = null;
   let frame = 0;
   let runTimer = 0;
   let playback: Playback = 'idle';
-  let playbackFrameTime: number | undefined;
+  let steering = 0;
+  let jumpStarted: number | undefined;
 
   const clamp = (value: number) => Math.max(0, Math.min(value, last));
 
@@ -102,7 +107,7 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
   function resetCamera() {
     camera.reset();
     progressBar?.style.removeProperty('transform');
-    lastFrameTime = 0;
+    lastFrameTime = undefined;
   }
 
   function navigate(index: number, behavior: ScrollBehavior = 'instant') {
@@ -114,7 +119,6 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
 
   function setPlayback(mode: Playback) {
     playback = mode;
-    playbackFrameTime = undefined;
     if (mode === 'idle') stage.removeAttribute('data-trail-playback');
     else stage.dataset.trailPlayback = mode;
     runControl?.setAttribute('aria-label', playbackLabels[mode]);
@@ -131,10 +135,28 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
     alignPage(position);
   }
 
+  function stopSteering() {
+    if (!steering) return;
+    steering = 0;
+    alignPage(position);
+    requestUpdate();
+  }
+
+  function jump() {
+    if (jumpStarted !== undefined) return;
+    jumpStarted = performance.now();
+    requestUpdate();
+  }
+
   function beginPlayback(fromStart = false) {
-    if (fromStart) navigate(0);
-    else update();
+    stopSteering();
+    if (fromStart) {
+      camera.resetTokens();
+      jumpStarted = undefined;
+      navigate(0);
+    } else update();
     destination = null;
+    lastFrameTime = undefined;
     setPlayback('running');
     requestUpdate();
   }
@@ -150,43 +172,42 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
       return;
     }
 
-    // The automatic run moves the scene without scrolling the browser on every frame.
-    const advancing = playback === 'running' && now !== undefined;
-    let target: number;
-    if (advancing) {
-      const elapsed = Math.min(50, now - (playbackFrameTime ?? now));
-      playbackFrameTime = now;
-      target = clamp(position + elapsed / millisecondsPerStop);
-      if (target === last) {
-        setPlayback('finished');
-        alignPage(last);
-      }
-    } else {
-      target = clamp((window.scrollY - start) / step);
-      if (playback !== 'running' && playback !== 'finished' && target >= last - 1 / step) {
-        setPlayback('finished');
-      }
-    }
+    // Direct movement advances the camera without writing to browser scroll on every frame.
+    const automatic = playback === 'running';
+    const elapsed = now !== undefined && lastFrameTime !== undefined ? Math.min(50, now - lastFrameTime) : 0;
+    const movement = automatic ? 1 / millisecondsPerStop : steering / keyboardMillisecondsPerStop;
+    const direct = now !== undefined && movement !== 0;
+    const target = direct ? clamp(position + elapsed * movement) : clamp((window.scrollY - start) / step);
     const difference = target - position;
     const arrived = now === undefined || Math.abs(difference) < .002;
-    const elapsed = now && lastFrameTime ? Math.min(50, now - lastFrameTime) : 16;
-    const next = advancing || arrived ? target : position + difference * (1 - Math.exp(-elapsed / 57));
-    camera.draw(next);
+    const next = direct || arrived ? target : position + difference * (1 - Math.exp(-(elapsed || 16) / 57));
+    const jumpPhase = jumpStarted !== undefined && now !== undefined ? Math.max(0, (now - jumpStarted) / jumpDuration) : 0;
+    if (jumpPhase >= 1) jumpStarted = undefined;
+    camera.draw(next, jumpPhase < 1 ? Math.sin(Math.PI * jumpPhase) : 0);
     if (progressBar && next !== position) progressBar.style.transform = `scaleX(${next / last})`;
 
-    if (!arrived || playback === 'running') {
-      const direction = playback === 'running' || difference > 0 ? 'forward' : 'backward';
+    const reachedFinish = direct ? target === last : !automatic && target >= last - 1 / step;
+    if (reachedFinish && playback !== 'finished') {
+      setPlayback('finished');
+      if (direct) alignPage(last);
+      camera.announceFinish();
+    }
+
+    const canMove = movement > 0 ? next < last : next > 0;
+    const moving = direct ? canMove || next !== position : !arrived;
+    if (moving) {
+      const direction = (direct ? movement : difference) > 0 ? 'forward' : 'backward';
       if (stage.dataset.direction !== direction) stage.dataset.direction = direction;
       if (!stage.hasAttribute('data-running')) stage.setAttribute('data-running', '');
       if (runTimer) {
         window.clearTimeout(runTimer);
         runTimer = 0;
       }
-      requestUpdate();
     } else if (stage.hasAttribute('data-running') && !runTimer) {
       runTimer = window.setTimeout(stopRunning, 92);
     }
-    lastFrameTime = arrived ? 0 : now ?? 0;
+    if (moving || jumpStarted !== undefined) requestUpdate();
+    lastFrameTime = moving ? now : undefined;
     position = next;
     markActive(Math.round(position));
 
@@ -217,12 +238,16 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
     pinned = motion.matches;
     trail.toggleAttribute('data-pinned', pinned);
     if (pinned) {
+      stage.tabIndex = 0;
       trail.style.setProperty('--trail-length', String(last));
       measure();
       const current = active < 0 ? panelForHash(window.location.hash) : active;
       navigate(Math.max(0, current));
     } else {
+      stage.removeAttribute('tabindex');
       destination = null;
+      steering = 0;
+      jumpStarted = undefined;
       setPlayback('idle');
       window.clearTimeout(runTimer);
       stopRunning();
@@ -235,13 +260,16 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
   }
 
   function interrupt(event: Event) {
-    if (event.type === 'touchstart' && event.target instanceof Node && runControl?.contains(event.target)) return;
+    if (event.type === 'touchstart' && event.target instanceof Element &&
+        event.target.closest('[data-trail-run-control], [data-trail-jump]')) return;
+    stopSteering();
     destination = null;
     pausePlayback();
   }
 
   function followHash() {
     if (!pinned) return;
+    stopSteering();
     setPlayback('idle');
     const index = panelForHash(window.location.hash);
     navigate(index < 0 ? 0 : index);
@@ -251,14 +279,26 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
     if (!pinned || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     const target = event.target;
     if (!(target instanceof Element)) return;
+    if (jumpControl?.contains(target)) {
+      jump();
+      return;
+    }
     if (runControl?.contains(target)) {
       if (playback === 'running') pausePlayback();
       else beginPlayback(playback !== 'paused');
       return;
     }
-    if (target.closest('.trail-directory summary')) pausePlayback();
+    if (target.closest('.trail-directory summary')) {
+      stopSteering();
+      pausePlayback();
+    }
     const link = target.closest<HTMLAnchorElement>('a[href^="#"]');
-    if (!link) return;
+    if (!link) {
+      if (stage.contains(target) && !target.closest('a, button, summary, label, input, select, textarea, [contenteditable]')) {
+        stage.focus({ preventScroll: true });
+      }
+      return;
+    }
     if (link.hasAttribute('data-trail-run-start')) {
       event.preventDefault();
       beginPlayback(true);
@@ -270,6 +310,7 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
 
     event.preventDefault();
     if (link.getAttribute('aria-disabled') === 'true') return;
+    stopSteering();
     if (window.location.hash !== link.hash) window.history.pushState(null, '', link.hash);
     if (directory?.open) directory.open = false;
     const isStep = steps.includes(link);
@@ -282,6 +323,7 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
   function onFocus(event: FocusEvent) {
     const target = event.target;
     if (!pinned || !(target instanceof HTMLElement)) return;
+    if (!stage.contains(target)) stopSteering();
     const index = panels.findIndex(panel => panel.contains(target));
     if (index < 0) return;
     pausePlayback();
@@ -297,6 +339,26 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
       return;
     }
     if (event.target instanceof Element && event.target.closest('input, select, textarea, [contenteditable="true"]')) return;
+    if (event.target instanceof Node && stage.contains(event.target) && !directory?.open) {
+      const key = event.key.toLowerCase();
+      const direction = movementKeys[key];
+      if (direction) {
+        event.preventDefault();
+        if (steering === direction) return;
+        pausePlayback();
+        destination = null;
+        steering = direction;
+        lastFrameTime = undefined;
+        requestUpdate();
+        return;
+      }
+      if (key === 'w' || (key === ' ' && event.target === stage)) {
+        event.preventDefault();
+        if (!event.repeat) jump();
+        return;
+      }
+    }
+    stopSteering();
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
       const scrollKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'];
       const scrollSpace = event.key === ' ' && event.target !== runControl;
@@ -308,14 +370,20 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
     navigate(clamp((destination ?? active) + (event.key === 'ArrowRight' ? 1 : -1)), 'smooth');
   }
 
+  function onKeyUp(event: KeyboardEvent) {
+    if (movementKeys[event.key.toLowerCase()] === steering) stopSteering();
+  }
+
   window.addEventListener('scroll', requestUpdate, { passive: true });
   window.addEventListener('wheel', interrupt, { passive: true });
   window.addEventListener('touchstart', interrupt, { passive: true });
+  window.addEventListener('blur', stopSteering);
   window.addEventListener('hashchange', followHash);
   window.addEventListener('popstate', followHash);
   home.addEventListener('click', onClick);
   home.addEventListener('focusin', onFocus);
   document.addEventListener('keydown', onKey);
+  document.addEventListener('keyup', onKeyUp);
   motion.addEventListener('change', configure);
   const resize = new ResizeObserver(measure);
   resize.observe(header);
@@ -336,11 +404,13 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
     window.removeEventListener('scroll', requestUpdate);
     window.removeEventListener('wheel', interrupt);
     window.removeEventListener('touchstart', interrupt);
+    window.removeEventListener('blur', stopSteering);
     window.removeEventListener('hashchange', followHash);
     window.removeEventListener('popstate', followHash);
     home.removeEventListener('click', onClick);
     home.removeEventListener('focusin', onFocus);
     document.removeEventListener('keydown', onKey);
+    document.removeEventListener('keyup', onKeyUp);
     motion.removeEventListener('change', configure);
     resize.disconnect();
     readingResize.disconnect();
@@ -348,6 +418,7 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
     window.clearTimeout(runTimer);
     setPlayback('idle');
     resetCamera();
+    stage.removeAttribute('tabindex');
     trail.removeAttribute('data-pinned');
     readingAreas.forEach(area => area.removeAttribute('tabindex'));
   };

@@ -6,10 +6,11 @@
   --trail-hud-height: calc(var(--trail-hud-panel-height) + var(--trail-safe-bottom));
   --trail-floor-height: 23px;
   --trail-runner-width: clamp(52px, 6.1vw, 76px);
-  --trail-clearance: calc(var(--trail-hud-height) + var(--trail-floor-height) + var(--trail-runner-width) * 62 / 48 + 3px);
+  --trail-runner-height: calc(var(--trail-runner-width) * 62 / 48);
+  --trail-clearance: calc(var(--trail-hud-height) + var(--trail-floor-height) + var(--trail-runner-height) + 3px);
 }
 
-.folio-scroll-progress, .trail-world, .trail-ground, .trail-hud, .trail-scroll-hint, .trail-beacon { display: none; }
+.folio-scroll-progress, .trail-world, .trail-ground, .trail-hud, .trail-scroll-hint, .trail-beacon, .trail-token, .trail-finish { display: none; }
 .trail-touch-hint { display: none; }
 @media (pointer: coarse) {
   .trail-pointer-hint { display: none; }
@@ -74,21 +75,20 @@
   padding-block: 55px 105px;
 }
 
-.hero-copy { width: min(100%, 625px); }
+.hero-copy { width: min(100%, 840px); }
+.hero-intro { container-type: inline-size; }
 .arcade-hero .hero-status { display: flex; align-items: center; gap: 10px; color: var(--amber); }
 .hero-status i { flex: 0 0 8px; height: 8px; background: var(--accent); box-shadow: 0 0 12px #c3f58062; }
 
 .hero-copy h1 {
   margin: 18px 0 15px -.05em;
-  font: 700 clamp(3.4rem, 7.25vw, 7.1rem)/.84 var(--display-font);
+  font: 700 clamp(1.05rem, 12cqi, 6.2rem)/.94 var(--display-font);
   letter-spacing: -.08em;
   text-shadow: 4px 5px 0 #130b207a;
+  white-space: nowrap;
 }
 
 .hero-copy h1 span {
-  display: block;
-  margin-top: 9px;
-  white-space: nowrap;
   color: var(--accent);
   text-shadow: 4px 5px 0 #190d279e, 0 0 23px #a7ff6a3d;
 }
@@ -256,6 +256,7 @@
   isolation: isolate;
   touch-action: pan-y pinch-zoom;
 }
+.trail-window:focus-visible { outline-offset: -4px; }
 .trail[data-pinned] .trail-track {
   position: relative;
   z-index: 1;
@@ -449,6 +450,9 @@
 [data-direction="backward"] .trail-runner { --trail-facing: -1; }
 .trail-window[data-running] .trail-sprite { animation: trail-stride .36s steps(4, end) infinite; }
 @keyframes trail-stride { from { transform: translateX(-20%); } to { transform: translateX(-100%); } }
+.trail-window .trail-runner[data-jumping] .trail-sprite { animation: none; transform: translateX(-40%); }
+.trail-runner[data-jumping] .trail-pixel-clip { will-change: translate; }
+.trail-runner[data-jumping]::before { opacity: .55; }
 
 .trail-dust { position: absolute; inset: auto 0 4px; height: 10px; transform: scaleX(var(--trail-facing, 1)); }
 .trail-dust i { position: absolute; left: 22%; bottom: 0; width: 5px; height: 5px; background: #d7a3a2; opacity: 0; }
@@ -457,10 +461,33 @@
 .trail-window[data-running] .trail-dust i { animation: trail-dust .54s steps(5, end) infinite; }
 .trail-window[data-running] .trail-dust i:nth-child(2) { animation-delay: -.18s; }
 .trail-window[data-running] .trail-dust i:nth-child(3) { animation-delay: -.36s; }
+.trail-window .trail-runner[data-jumping] .trail-dust i { animation: none; }
 @keyframes trail-dust {
   from { transform: translate(0, 0); opacity: .7; }
   to { transform: translate(-31px, -13px); opacity: 0; }
 }
+
+.trail-token[data-token-visible] {
+  display: block;
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--trail-floor-height) + var(--trail-runner-height) - 3px);
+  width: 18px;
+  height: 18px;
+  translate: -50% 0;
+  filter: drop-shadow(0 0 6px #ffc77780);
+}
+.trail-token i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #fff1ab 0 31%, #ffca62 31% 63%, #dc8845 63%);
+  clip-path: polygon(33% 0, 67% 0, 67% 16%, 84% 16%, 84% 33%, 100% 33%, 100% 67%, 84% 67%, 84% 84%, 67% 84%, 67% 100%, 33% 100%, 33% 84%, 16% 84%, 16% 67%, 0 67%, 0 33%, 16% 33%, 16% 16%, 33% 16%);
+  animation: trail-token-float .95s ease-in-out infinite alternate;
+}
+.trail-token[data-token-collected] i { animation: trail-token-collect .27s ease-out both; }
+@keyframes trail-token-float { to { transform: translateY(-4px); } }
+@keyframes trail-token-collect { to { transform: translateY(-24px) scale(1.6); opacity: 0; } }
 
 .trail-beacon[data-waypoint-visible] {
   display: block;
@@ -492,6 +519,24 @@
 [data-waypoint-near] i { animation: trail-beacon .48s steps(4, end) both; }
 @keyframes trail-beacon { from { transform: translateY(6px); opacity: .58; } to { transform: none; opacity: 1; } }
 
+[data-trail-playback="finished"] .trail-finish {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: absolute;
+  z-index: 3;
+  left: var(--gutter);
+  bottom: calc(var(--trail-hud-height) + var(--trail-floor-height) + 12px);
+  padding: 6px 9px;
+  border: 1px solid var(--accent);
+  background: var(--paper);
+  color: var(--accent);
+  font: 700 .72rem/1.3 var(--display-font);
+  pointer-events: none;
+  animation: trail-finish-arrival .24s ease-out both;
+}
+@keyframes trail-finish-arrival { from { opacity: 0; transform: translateY(6px); } }
+
 .trail[data-pinned] .trail-hud {
   display: block;
   position: absolute;
@@ -507,13 +552,15 @@
   min-height: var(--trail-hud-height);
   padding-bottom: var(--trail-safe-bottom);
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(132px, 25%) auto auto;
+  grid-template-columns: auto minmax(0, 23rem) minmax(132px, 1fr) auto auto;
   align-items: center;
   gap: clamp(8px, 1.5vw, 22px);
 }
 
-.trail-position { display: flex; align-items: baseline; min-width: 0; gap: 13px; color: var(--muted); }
-.trail-position > span { flex: none; color: var(--accent); font: 700 .78rem/1.25 var(--display-font); white-space: nowrap; }
+.trail-position { display: flex; align-items: baseline; min-width: 0; gap: 11px; color: var(--muted); }
+.trail-tallies { display: inline-flex; flex: none; align-items: center; gap: 10px; }
+[data-trail-count] { color: var(--accent); font: 700 .74rem/1.25 var(--display-font); white-space: nowrap; }
+.trail-token-meter { display: inline-flex; align-items: center; gap: 3px; color: var(--amber); font: 700 .76rem/1.25 Arial, sans-serif; }
 .trail-position > strong { overflow: hidden; text-overflow: ellipsis; font-size: .86rem; white-space: nowrap; }
 
 .trail-route { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); align-items: center; }
@@ -530,7 +577,7 @@
 .trail-route [data-visited] { background: var(--accent); border-color: var(--accent); }
 .trail-route [data-here] { background: var(--amber); border-color: var(--amber); transform: scale(1.45); }
 
-.folio .trail-step, .trail-directory summary, .trail-run-control {
+.folio .trail-step, .trail-directory summary, .trail-run-control, .trail-jump-control {
   display: inline-flex;
   min-width: 44px;
   min-height: 44px;
@@ -545,32 +592,38 @@
   font-weight: 700;
 }
 .folio .trail-step[data-trail-next] { border-color: var(--accent); color: var(--accent); }
-.folio .trail-step:hover:not([aria-disabled="true"]), .trail-directory summary:hover, .trail-run-control:hover {
+.folio .trail-step:hover:not([aria-disabled="true"]), .trail-directory summary:hover, .trail-run-control:hover, .trail-jump-control:hover {
   border-color: var(--accent);
   color: var(--accent);
 }
 .folio .trail-step[aria-disabled="true"] { color: var(--muted); border-color: var(--rule); cursor: default; }
 .trail-hud-tools { display: flex; align-items: center; gap: 7px; }
 .folio .trail-run-control { min-width: 119px; cursor: pointer; font-size: .83rem; font-weight: 700; }
+.folio .trail-jump-control { cursor: pointer; font-size: .83rem; font-weight: 700; }
 .trail-window:not([data-trail-playback]) .trail-run-control,
-.trail-run-pause, .trail-run-replay, .trail-directory-icon { display: none; }
+.trail-run-pause, .trail-run-replay { display: none; }
 [data-trail-playback="running"] .trail-run-pause,
 [data-trail-playback="finished"] .trail-run-replay { display: block; }
 [data-trail-playback="running"] .trail-run-play,
 [data-trail-playback="finished"] .trail-run-play { display: none; }
-.trail-directory summary { cursor: pointer; list-style: none; }
+.trail-directory { position: relative; min-width: 0; }
+.trail-directory summary { width: 100%; min-width: 0; justify-content: space-between; cursor: pointer; list-style: none; }
 .trail-directory summary::-webkit-details-marker { display: none; }
-.trail-directory[open] .trail-directory-chevron { transform: rotate(180deg); }
-.trail-directory .journey-map {
+.trail-directory[open] summary { border-color: var(--accent); }
+.trail-menu {
   position: absolute;
-  right: 0;
-  bottom: calc(100% + 9px);
-  width: min(380px, 100%);
+  left: 0;
+  bottom: calc(100% + 17px);
+  width: min(380px, calc(100vw - 2 * var(--gutter)));
+  max-height: calc(100dvh - var(--trail-header) - var(--trail-hud-height) - 14px);
+  overflow: auto;
   padding: 8px;
   border: 1px solid var(--control-border);
   background: var(--paper);
   box-shadow: 5px 5px 0 #10081b99;
 }
+.trail-menu p { margin: 9px 3px 2px; color: var(--muted); font-size: .78rem; line-height: 1.45; }
+.trail-directory .journey-map { width: 100%; padding: 0; }
 .trail-directory .journey-map ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .trail-directory .journey-map li:nth-child(3n + 1) { border-inline-start: 0; }
 .trail-directory .journey-map li:nth-child(n + 4) { border-top: 1px solid var(--rule); }
@@ -583,7 +636,7 @@
   }
   .arcade-hero-scene img { object-position: right bottom; }
   [data-world-art="karur-rooftops"] img { object-position: right bottom; }
-  .hero-copy h1 { margin-top: 15px; font-size: clamp(2.68rem, 10.6vw, 5.3rem); }
+  .hero-copy h1 { margin-top: 15px; }
   .trail[data-pinned] .arcade-hero-inner { align-content: start; padding-top: clamp(25px, 6.2vh, 62px); }
   .journey-map ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .journey-map li:nth-child(3n + 1) { border-inline-start: 0; }
@@ -600,19 +653,20 @@
   .trail-beacon i { left: 6px; top: 5px; width: 22px; height: 13px; }
 }
 
-@media (max-width: 760px), (max-height: 550px) {
+@media (max-width: 875px), (max-height: 550px) {
   .trail { --trail-hud-panel-height: 55px; }
-  .folio .trail-run-control, .trail-directory summary { min-width: 44px; padding-inline: 0; }
+  .folio .trail-run-control, .folio .trail-jump-control { min-width: 44px; padding-inline: 0; }
   .trail-window:not([data-trail-playback]) .trail-run-control {
     display: inline-flex;
     border-color: var(--accent);
     background: var(--accent);
     color: var(--paper);
   }
-  .trail-directory-icon { display: block; }
-  .trail-directory summary span, .trail-directory-chevron, .trail-run-control span { display: none; }
-  .trail-position { gap: 7px; }
+  .trail-run-control span, .trail-jump-control span { display: none; }
+  .trail-position { display: grid; align-content: center; gap: 2px; }
   .trail-hud-inner { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  .trail-directory { position: static; }
+  .trail-menu { inset: auto 0 calc(100% + 9px) auto; width: min(380px, 100%); }
   .trail-route { display: none; }
 }
 
@@ -625,8 +679,10 @@
   .trail-hud-inner { gap: 7px; }
   .trail-step span { display: none; }
   .journey-map a { flex-direction: column; gap: 5px; padding-inline: 4px; }
-  .trail-position { display: grid; gap: 3px; align-content: center; }
-  .trail-position > span { font-size: .68rem; }
+  .trail-directory summary { padding-inline: 5px; }
+  .trail-tallies { gap: 5px; }
+  [data-trail-count] { font: 700 .66rem/1.25 "Courier New", monospace; }
+  .trail-token-meter { font-size: .69rem; }
   .trail-position > strong { font-size: .73rem; }
   .trail-panel .project-actions { gap: 5px 13px; }
   .trail-skills > div { padding-inline: 9px; }
@@ -637,8 +693,6 @@
 @media (max-height: 650px) {
   .trail { --trail-runner-width: clamp(40px, 6.1vw, 62px); }
   .trail[data-pinned] .arcade-hero-inner { padding-block: 21px; }
-  .trail[data-pinned] .hero-copy h1 { font-size: clamp(2.32rem, 7.5vw, 4.6rem); }
-  .trail[data-pinned] .hero-copy h1 span { margin-top: 6px; }
   .trail[data-pinned] .hero-lede { margin-top: 8px; }
   .trail[data-pinned] .arcade-hero .folio-actions { margin-top: 11px; }
   .trail[data-pinned] .arcade-location { margin-top: 10px; }
@@ -655,10 +709,7 @@
   .trail[data-pinned] .arcade-hero-inner { padding-block: 12px; }
   .trail[data-pinned] .hero-copy h1 {
     margin-block: 9px 10px;
-    font-size: clamp(1.85rem, 5.3vw, 2.75rem);
-    line-height: .98;
   }
-  .trail[data-pinned] .hero-copy h1 span { display: inline; margin-top: 0; }
   .trail[data-pinned] .hero-lede { font-size: .9rem; line-height: 1.45; }
   .trail[data-pinned] .hero-role { font-size: 1.06rem; }
   .trail[data-pinned] .arcade-location { margin-top: 6px; font-size: .65rem; }
@@ -681,7 +732,6 @@
     align-items: center;
     width: min(100%, 725px);
   }
-  .trail[data-pinned] .hero-copy h1 { font-size: clamp(1.6rem, 4.5vw, 2.45rem); }
   .trail[data-pinned] .hero-lede { margin-top: 0; }
   .trail[data-pinned] .arcade-hero .folio-actions { gap: 4px 12px; }
   .trail[data-pinned] .arcade-hero .folio-actions > a { font-size: .79rem; }
@@ -712,5 +762,9 @@
   .trail-degree > p { font-size: .88rem; line-height: 1.4; }
   .trail-degree .school-note { font-size: .74rem; }
   .trail-directory summary { font-size: .75rem; }
+  .trail-directory-icon { display: none; }
+  .trail-tallies { gap: 3px; }
+  [data-trail-count] { font-size: .62rem; }
+  .trail-hud-tools { gap: 5px; }
   .trail-hud-inner { gap: 5px; }
 }

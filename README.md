@@ -2,6 +2,8 @@
 
 The homepage takes Pranesh’s portfolio through one continuous side-scrolling world. Select **Run full route** to follow the runner from Karur to the finish flag, with **Pause run** and **Resume run** available along the way. The phone controls stay available in portrait and landscape. Scroll down or swipe up to run forward, and reverse the gesture to run back. Back, Next, the arrow keys, and chapter links take you directly to checkpoints. Visitors who prefer reduced motion or disable JavaScript get a regular reading layout with the same content and case studies.
 
+Click the trail or tab to it, then hold **A** or **D** to run. Press **W**, use **Space** while the trail itself has focus, or tap **Jump** to collect the five optional tokens. A new full run resets the tokens.
+
 ## Run locally
 
 Use Node.js 20.9 or later.

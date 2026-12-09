@@ -2,6 +2,23 @@ import { expect, test } from '@playwright/test';
 
 const caseStudies = ['forensiq', 'Certificate_Generator', 'Bouquit-shop-Website', 'rice_shop_amount_notebook', 'api_downtime_anlyzes', 'sign-language-translator'];
 
+test('the full name fits on one line across desktop and phone layouts', async ({ page }) => {
+  await page.goto('/');
+  const title = page.getByRole('heading', { level: 1, name: 'Pranesh B R' });
+  await expect(title).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+
+  for (const [width, height] of [[1440, 900], [1024, 768], [390, 844], [320, 480], [568, 320]]) {
+    await page.setViewportSize({ width, height });
+    const layout = await title.evaluate(element => ({
+      lines: element.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(element).lineHeight),
+      overflow: element.scrollWidth - element.clientWidth,
+    }));
+    expect(layout.lines).toBeCloseTo(1, 1);
+    expect(layout.overflow).toBeLessThanOrEqual(1);
+  }
+});
+
 test('recruiters can reach the work, résumé and credential evidence', async ({ page, request }) => {
   const errors: string[] = [];
   const gameRequests: string[] = [];
@@ -206,6 +223,7 @@ test('the runner advances from the first landmark to the finish and can pause or
   await expect(replay).toBeVisible({ timeout: 25_000 });
   await expect(stage).not.toHaveAttribute('data-running');
   await expect(stage.locator('[data-stop-reading]')).toHaveAttribute('id', 'contact');
+  await expect(stage.locator('.trail-finish')).toBeVisible();
   const flag = stage.locator('[data-world-waypoint="contact"]');
   await expect(flag).toHaveAttribute('data-waypoint-visible');
   await expect(page.locator('[data-trail-count]')).toHaveText('17 / 17');
@@ -222,6 +240,53 @@ test('the runner advances from the first landmark to the finish and can pause or
   await page.mouse.move(1410, 840);
   await page.mouse.wheel(0, 92);
   await expect(resume).toBeVisible();
+});
+
+test('keyboard movement, jumps and collectible tokens respond on the trail', async ({ page }) => {
+  await page.setViewportSize({ width: 1360, height: 850 });
+  await page.goto('/#experience');
+  const stage = page.getByRole('region', { name: 'Portfolio trail' });
+  const runner = stage.locator('.trail-runner');
+  const sprite = runner.locator('.trail-pixel-clip');
+  await expect(stage.locator('#experience')).toHaveAttribute('data-stop-reading');
+  await stage.focus();
+  const initialX = (await runner.boundingBox())!.x;
+
+  await page.keyboard.down('d');
+  await expect.poll(async () => (await runner.boundingBox())!.x).toBeGreaterThan(initialX + 12);
+  await page.keyboard.up('d');
+  await expect(stage).not.toHaveAttribute('data-running');
+  const forwardX = (await runner.boundingBox())!.x;
+
+  await page.keyboard.down('a');
+  await expect(stage).toHaveAttribute('data-direction', 'backward');
+  await expect.poll(async () => (await runner.boundingBox())!.x).toBeLessThan(forwardX - 8);
+  await page.keyboard.up('a');
+
+  const token = stage.locator('[data-trail-token="experience"]');
+  await page.evaluate(() => {
+    const step = (document.documentElement.scrollHeight - innerHeight) / 16;
+    scrollTo({ top: step * 1.32, behavior: 'instant' });
+  });
+  await expect(token).toHaveAttribute('data-token-visible');
+  await expect.poll(async () => {
+    const [item, character] = await Promise.all([token.boundingBox(), runner.boundingBox()]);
+    return Math.abs(item!.x + item!.width / 2 - character!.x - character!.width / 2);
+  }).toBeLessThan(10);
+  await expect(stage).not.toHaveAttribute('data-running');
+  const ground = (await sprite.boundingBox())!.y;
+  await page.keyboard.press('Space');
+  await expect(runner).toHaveAttribute('data-jumping');
+  await expect.poll(async () => (await sprite.boundingBox())!.y).toBeLessThan(ground - 16);
+  await expect(stage.locator('[data-trail-token-count]')).toHaveText('1/5');
+  await expect(token).toHaveAttribute('data-token-collected');
+  await expect(runner).not.toHaveAttribute('data-jumping');
+  expect((await sprite.boundingBox())!.y).toBe(ground);
+
+  await page.getByRole('link', { name: 'Pranesh B R, home' }).click();
+  await page.getByRole('link', { name: 'Run full route' }).click();
+  await expect(stage.locator('[data-trail-token-count]')).toHaveText('0/5');
+  await expect(token).not.toHaveAttribute('data-token-collected');
 });
 
 test('the touch run keeps its place through rotation and finishes on a short phone screen', async ({ browser }) => {
@@ -248,6 +313,9 @@ test('the touch run keeps its place through rotation and finishes on a short pho
     const start = controls.getByRole('button', { name: 'Run full route' });
     await expect(start).toBeInViewport({ ratio: .99 });
     await start.tap();
+    await expect(stage).toHaveAttribute('data-trail-playback', 'running');
+    await controls.getByRole('button', { name: 'Jump' }).tap();
+    await expect(runner).toHaveAttribute('data-jumping');
     await expect(stage).toHaveAttribute('data-trail-playback', 'running');
     await expect.poll(progress, { timeout: 8_000 }).toBeGreaterThan(.075);
     const beforeRotation = await progress();
