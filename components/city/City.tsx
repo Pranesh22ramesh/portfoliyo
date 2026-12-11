@@ -331,6 +331,7 @@ export function City(){
             <button onClick={()=>openDistrict(districts.find(d=>d.id==='projects')!)}>Projects</button>
             <button onClick={()=>openDistrict(districts.find(d=>d.id==='contact')!)}>Contact</button>
             <button onClick={()=>open('settings')}>Settings</button>
+            <a className="dw-button" href="/">Portfolio trail</a>
           </div>
           <h3>Optional missions</h3>
           <ul className="dw-missions">{missions.map(item=><li key={item.id}>

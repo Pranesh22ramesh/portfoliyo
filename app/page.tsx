@@ -1,5 +1,5 @@
 import type { Viewport } from 'next';
-import { ArrowDown, ArrowRight, ArrowUpRight, Download, MapPin } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Download, MapPin, Timer } from 'lucide-react';
 import { JourneyMap, JourneyTrail, RooftopArtwork } from '@/components/portfolio/ArcadeJourney';
 import { Career, Contact, Projects, Recognition, Research, Skills } from '@/components/portfolio/Sections';
 import { ThemeToggle } from '@/components/portfolio/Controls';
@@ -8,6 +8,8 @@ import { profile } from '@/lib/portfolio';
 import './portfolio.css';
 import './portfolio-graphics.css';
 import './portfolio-journey.css';
+import './portfolio-game-atmosphere.css';
+import './portfolio-time-trial.css';
 
 export const metadata = { alternates: { canonical: '/' } };
 export const viewport: Viewport = { viewportFit: 'cover' };
@@ -74,6 +76,9 @@ export default function Home() {
                 <span className="trail-pointer-hint">Scroll or click the trail to play with A / D</span>
                 <span className="trail-touch-hint">Swipe to run · Tap ↑ to jump</span>
               </p>
+              <button type="button" className="trail-trial-entry" data-trial-start>
+                <Timer size={16} aria-hidden="true" /> Time trial
+              </button>
             </div>
           </section>
           <div className="trail-inline-map"><JourneyMap /></div>

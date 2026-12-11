@@ -1,0 +1,57 @@
+/* Keep the lighting and particles together behind the runner and portfolio panels. */
+.trail-atmosphere {
+  --trail-air: #f9b77e;
+  position: absolute;
+  inset: 0 0 calc(var(--trail-hud-height) + var(--trail-floor-height));
+  overflow: clip;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 94% 19%, color-mix(in srgb, var(--trail-air) 12%, transparent), transparent 53%),
+    linear-gradient(0deg, color-mix(in srgb, var(--trail-air) 14%, transparent), transparent 23%);
+}
+
+.trail-world:has([data-world-district="experience"][data-district-visible]:not([data-district-entering])) .trail-atmosphere,
+.trail-world:has([data-world-district="credentials"][data-district-visible]:not([data-district-entering])) .trail-atmosphere {
+  --trail-air: #b2e6c9;
+}
+
+.trail-world:has([data-world-district="work"][data-district-visible]:not([data-district-entering])) .trail-atmosphere {
+  --trail-air: #86deeb;
+}
+
+.trail-world:has([data-world-district="research"][data-district-visible]:not([data-district-entering])) .trail-atmosphere {
+  --trail-air: #ccabf9;
+}
+
+.trail-atmosphere-motes {
+  --trail-mote-bright: color-mix(in srgb, var(--trail-air) 83%, transparent);
+  --trail-mote-faint: color-mix(in srgb, var(--trail-air) 43%, transparent);
+  position: absolute;
+  inset: auto -96px 4px 0;
+  height: min(110px, 32vh);
+  will-change: transform;
+}
+
+.trail-atmosphere-motes::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 11px 29%, var(--trail-mote-faint) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 63px 53%, var(--trail-mote-bright) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 33px 76%, var(--trail-mote-faint) 0 .8px, transparent 1.4px),
+    radial-gradient(circle at 90px 90%, var(--trail-mote-faint) 0 .9px, transparent 1.6px);
+  background-size: 96px 100%;
+  background-repeat: repeat-x;
+  opacity: .67;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trail-window[data-running] .trail-atmosphere-motes::before {
+    animation: trail-mote-drift 2.8s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes trail-mote-drift {
+  to { transform: translateY(-7px); opacity: .86; }
+}

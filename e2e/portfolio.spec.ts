@@ -33,6 +33,7 @@ test('recruiters can reach the work, résumé and credential evidence', async ({
   await expect(page.getByRole('img', { name: 'Portrait of Pranesh B R' })).toBeVisible();
   await page.locator('.trail-directory summary').click();
   await expect(page.getByRole('navigation', { name: 'Journey checkpoints' }).getByRole('link')).toHaveCount(6);
+  await expect(page.getByRole('link', { name: 'Drive the 3D city' })).toHaveAttribute('href', '/world');
   await page.keyboard.press('Escape');
   await expect(page.locator('canvas')).toHaveCount(0);
   await expect(page.getByRole('link', { name: /hosted sign-in|live storefront/ })).toHaveCount(2);
@@ -69,7 +70,6 @@ test('recruiters can reach the work, résumé and credential evidence', async ({
   await expect(page.getByRole('img', { name: 'Package risk study evaluation flow' })).toBeVisible();
 
   await expect(page.locator('body')).not.toContainText(/IGBC Domain|AI Knowledge Engineer|Explainable Software Defect Prediction/);
-  await expect(page.getByRole('link', { name: /Developer World/ })).toHaveCount(0);
   expect(gameRequests).toEqual([]);
 
   const theme = page.getByRole('button', { name: 'Light theme' });
@@ -339,6 +339,96 @@ test('the touch run keeps its place through rotation and finishes on a short pho
     await expect(stage.locator('[data-world-waypoint="contact"]')).toBeInViewport({ ratio: .9 });
     await expect(runner).toBeInViewport({ ratio: .99 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  } finally {
+    await context.close();
+  }
+});
+
+test('time trial pauses, rewards a timed jump and saves a completed run', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 780 });
+  await page.clock.install();
+  await page.goto('/');
+  const stage = page.getByRole('region', { name: 'Portfolio trail' });
+  const clock = stage.locator('[data-trial-clock]');
+  const hits = stage.locator('[data-trial-hits]');
+  const coursePosition = () => page.locator('.folio-scroll-progress').evaluate(element =>
+    new DOMMatrixReadOnly(getComputedStyle(element).transform).a * 16,
+  );
+  const record = () => page.evaluate(() => localStorage.getItem('portfolio-trail-best-v1:challenge'));
+
+  await expect(stage.locator('#start')).toHaveAttribute('data-stop-reading');
+  await page.getByRole('button', { name: 'Time trial', exact: true }).click();
+  await expect(stage).toHaveAttribute('data-trial-state', 'countdown');
+  await expect(stage).toBeFocused();
+  await expect(stage.locator('[data-trial-countdown]')).toHaveText('3');
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.clock.runFor(3_200);
+  await expect(stage).toHaveAttribute('data-trial-state', 'racing');
+
+  await page.keyboard.press('Escape');
+  await expect(stage).toHaveAttribute('data-trial-state', 'paused');
+  const timeWhenPaused = await clock.textContent();
+  await page.clock.runFor(1_500);
+  await expect(clock).toHaveText(timeWhenPaused!);
+  await page.keyboard.press('Escape');
+  await expect(stage).toHaveAttribute('data-trial-state', 'racing');
+
+  // Approach the first barrier on the actual course, then jump shortly before crossing it.
+  let position = await coursePosition();
+  for (let attempt = 0; position < 2.26 && attempt < 36; attempt++) {
+    await page.clock.runFor(position < 1.95 ? 240 : 50);
+    position = await coursePosition();
+  }
+  expect(position).toBeGreaterThanOrEqual(2.26);
+  expect(position).toBeLessThan(2.36);
+  await expect(stage.locator('[data-trial-barrier="2.5"]')).toBeVisible();
+  await page.keyboard.press('ArrowUp');
+  await page.clock.runFor(420);
+  await expect(stage.locator('.trail-runner')).toHaveAttribute('data-jumping');
+  expect(await coursePosition()).toBeGreaterThan(2.5);
+  await expect(hits).toHaveText('0 hits');
+
+  await page.clock.runFor(25_000);
+  await expect(stage).toHaveAttribute('data-trial-state', 'results');
+  await expect(stage.getByRole('heading', { name: 'Time trial complete' })).toBeVisible();
+  await expect(stage.locator('[data-trial-summary]')).toContainText('5 hits');
+  await expect(stage.locator('[data-trial-best]')).toHaveText(/^New personal best \d{2}:\d{2}\.\d$/);
+  const storedBest = await record();
+  expect(Number(storedBest)).toBeGreaterThan(0);
+  await page.clock.resume();
+  await page.reload();
+  expect(await record()).toBe(storedBest);
+  await expect(stage).not.toHaveAttribute('data-trial-state');
+});
+
+test('a short phone screen keeps the time trial controls and Work navigation available', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 568, height: 320 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 1,
+  });
+  try {
+    const page = await context.newPage();
+    await page.clock.install();
+    await page.goto('/');
+    const stage = page.getByRole('region', { name: 'Portfolio trail' });
+    await expect(stage.locator('#start')).toHaveAttribute('data-stop-reading');
+    await page.getByRole('button', { name: 'Time trial', exact: true }).tap();
+    await expect(stage).toHaveAttribute('data-trial-state', 'countdown');
+    const jump = stage.getByRole('button', { name: 'Jump' });
+    await expect(jump).toBeInViewport({ ratio: .99 });
+    await expect(stage.getByRole('button', { name: 'Exit time trial' })).toBeInViewport({ ratio: .99 });
+    await expect(stage.getByRole('button', { name: 'Game sound' })).toHaveAttribute('aria-pressed', 'false');
+    await page.clock.runFor(3_200);
+    await expect(stage).toHaveAttribute('data-trial-state', 'racing');
+    await jump.tap();
+    await expect(stage.locator('.trail-runner')).toHaveAttribute('data-jumping');
+    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' }).tap();
+    await expect(stage).not.toHaveAttribute('data-trial-state');
+    await expect(page).toHaveURL(/#work$/);
+    await expect(stage.locator('#work')).toHaveAttribute('data-stop-reading');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(568);
   } finally {
     await context.close();
   }

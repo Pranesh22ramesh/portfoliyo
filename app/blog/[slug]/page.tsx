@@ -2,9 +2,9 @@ import ReactMarkdown from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
-import { Calendar, Clock, ArrowLeft, Share2 } from 'lucide-react';
+import { Calendar, Clock, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
-import { getPostBySlug, BlogPost } from '@/lib/blog';
+import { getPostBySlug } from '@/lib/blog';
 
 // CSS for markdown content styling
 const markdownStyles = `
@@ -60,25 +60,29 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const post = getPostBySlug((await params).slug);
 
   if (!post) return (
-    <div className="pt-32 pb-24 px-4 min-h-screen text-center">
+    <main className="pt-20 pb-24 px-4 min-h-screen text-center">
       <h1 className="text-2xl font-bold">Article not found</h1>
-      <Link href="/blog" className="text-primary mt-4 inline-block">Back to Blog</Link>
-    </div>
+      <nav aria-label="Article navigation" className="mt-4 flex flex-wrap justify-center gap-6">
+        <Link href="/blog" className="inline-flex min-h-11 items-center text-primary hover:underline">Back to articles</Link>
+        <Link href="/" className="inline-flex min-h-11 items-center text-primary hover:underline">Back to portfolio</Link>
+      </nav>
+    </main>
   );
 
   return (
-    <div className="pt-32 pb-24 px-4 min-h-screen">
+    <main className="pt-12 pb-24 px-4 min-h-screen md:pt-20">
       <style dangerouslySetInnerHTML={{ __html: markdownStyles }} />
       
       <div className="max-w-4xl mx-auto">
-        <div className="mb-12">
+        <nav aria-label="Article navigation" className="mb-8 flex flex-wrap gap-x-6 text-sm">
           <Link 
             href="/blog"
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+            className="inline-flex min-h-11 items-center gap-2 text-muted-foreground hover:text-primary"
           >
-            <ArrowLeft size={16} /> Back to Articles
+            <ArrowLeft size={16} aria-hidden="true" /> Back to articles
           </Link>
-        </div>
+          <Link href="/" className="inline-flex min-h-11 items-center text-primary hover:underline">Back to portfolio</Link>
+        </nav>
 
         <header className="mb-12">
           <div className="flex items-center gap-3 mb-6">
@@ -117,7 +121,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           </ReactMarkdown>
         </div>
 
-        <footer className="mt-20 pt-12 border-t border-border flex flex-col md:flex-row items-center justify-between gap-8">
+        <footer className="mt-20 pt-12 border-t border-border">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center text-xl font-bold text-primary">
               PR
@@ -127,12 +131,8 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
               <p className="text-sm text-muted-foreground">Frontend Dev & Security Researcher</p>
             </div>
           </div>
-          
-          <button className="flex items-center gap-2 px-6 py-3 rounded-full glass hover:border-primary/50 transition-colors">
-            <Share2 size={18} /> Share Article
-          </button>
         </footer>
       </div>
-    </div>
+    </main>
   );
 }

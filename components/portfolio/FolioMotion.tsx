@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { createTrailCamera } from './trail-camera';
+import { connectTimeTrial } from './trail-trial-controller';
 
 const formatStop = (index: number) => String(index + 1).padStart(2, '0');
 const millisecondsPerStop = 2050;
@@ -47,6 +48,7 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
   const last = panels.length - 1;
   if (last < 1) return;
   const camera = createTrailCamera(stage, panels);
+  const trial = connectTimeTrial(stage);
 
   let pinned = false;
   let active = -1;
@@ -76,6 +78,7 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
     panel.querySelectorAll('[data-folio-reveal]').forEach(element => element.setAttribute('data-reveal-visible', ''));
     const chapter = panel.dataset.trailGroup;
     if (chapter !== activeChapter) {
+      trial.checkpoint();
       activeChapter = chapter;
       const chapterHash = '#' + chapter;
       for (const link of chapterLinks) {
@@ -132,6 +135,8 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
   function pausePlayback() {
     if (playback !== 'running') return;
     setPlayback('paused');
+    trial.pause();
+    if (trial.mode === 'paused') jumpStarted = undefined;
     alignPage(position);
   }
 
@@ -143,8 +148,9 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
   }
 
   function jump() {
-    if (jumpStarted !== undefined) return;
+    if (jumpStarted !== undefined || (trial.mode !== 'off' && trial.mode !== 'racing')) return;
     jumpStarted = performance.now();
+    trial.jump();
     requestUpdate();
   }
 
@@ -157,8 +163,36 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
     } else update();
     destination = null;
     lastFrameTime = undefined;
+    trial.resume();
     setPlayback('running');
     requestUpdate();
+  }
+
+  function preventTrialWheel(event: WheelEvent) {
+    if (!event.ctrlKey && !(event.target instanceof Element && event.target.closest('.trail-menu'))) event.preventDefault();
+  }
+
+  function leaveTrial() {
+    if (trial.mode === 'off') return;
+    trial.leave();
+    window.removeEventListener('wheel', preventTrialWheel);
+    jumpStarted = undefined;
+    setPlayback('idle');
+  }
+
+  function startTrial() {
+    if (directory) directory.open = false;
+    leaveTrial();
+    beginPlayback(true);
+    trial.begin();
+    window.addEventListener('wheel', preventTrialWheel, { passive: false });
+    stage.focus({ preventScroll: true });
+  }
+
+  function exitTrial() {
+    leaveTrial();
+    navigate(Math.round(position));
+    stage.focus({ preventScroll: true });
   }
 
   function update(now?: number) {
@@ -177,24 +211,32 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
     const elapsed = now !== undefined && lastFrameTime !== undefined ? Math.min(50, now - lastFrameTime) : 0;
     const movement = automatic ? 1 / millisecondsPerStop : steering / keyboardMillisecondsPerStop;
     const direct = now !== undefined && movement !== 0;
-    const target = direct ? clamp(position + elapsed * movement) : clamp((window.scrollY - start) / step);
+    const trialOpen = trial.mode !== 'off';
+    const travel = trialOpen && direct ? trial.tick(elapsed) : elapsed * movement;
+    const target = direct ? clamp(position + travel) : trialOpen ? position : clamp((window.scrollY - start) / step);
     const difference = target - position;
     const arrived = now === undefined || Math.abs(difference) < .002;
     const next = direct || arrived ? target : position + difference * (1 - Math.exp(-(elapsed || 16) / 57));
     const jumpPhase = jumpStarted !== undefined && now !== undefined ? Math.max(0, (now - jumpStarted) / jumpDuration) : 0;
     if (jumpPhase >= 1) jumpStarted = undefined;
-    camera.draw(next, jumpPhase < 1 ? Math.sin(Math.PI * jumpPhase) : 0);
+    const jumpArc = jumpPhase < 1 ? Math.sin(Math.PI * jumpPhase) : 0;
+    trial.cross(position, next, camera.jumpLift(jumpArc));
+    const tokensBefore = camera.tokensCollected;
+    camera.draw(next, jumpArc);
+    if (camera.tokensCollected > tokensBefore) trial.pickup();
     if (progressBar && next !== position) progressBar.style.transform = `scaleX(${next / last})`;
 
-    const reachedFinish = direct ? target === last : !automatic && target >= last - 1 / step;
+    const reachedFinish = direct ? target === last : !trialOpen && !automatic && target >= last - 1 / step;
     if (reachedFinish && playback !== 'finished') {
       setPlayback('finished');
       if (direct) alignPage(last);
-      camera.announceFinish();
+      if (trialOpen) trial.finish(camera.tokensCollected);
+      else camera.announceFinish();
     }
 
     const canMove = movement > 0 ? next < last : next > 0;
-    const moving = direct ? canMove || next !== position : !arrived;
+    const startingTrial = trial.mode === 'countdown';
+    const moving = !startingTrial && (direct ? canMove || next !== position : !arrived);
     if (moving) {
       const direction = (direct ? movement : difference) > 0 ? 'forward' : 'backward';
       if (stage.dataset.direction !== direction) stage.dataset.direction = direction;
@@ -206,8 +248,8 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
     } else if (stage.hasAttribute('data-running') && !runTimer) {
       runTimer = window.setTimeout(stopRunning, 92);
     }
-    if (moving || jumpStarted !== undefined) requestUpdate();
-    lastFrameTime = moving ? now : undefined;
+    if (moving || startingTrial || jumpStarted !== undefined) requestUpdate();
+    lastFrameTime = moving || startingTrial ? now : undefined;
     position = next;
     markActive(Math.round(position));
 
@@ -244,6 +286,7 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
       const current = active < 0 ? panelForHash(window.location.hash) : active;
       navigate(Math.max(0, current));
     } else {
+      leaveTrial();
       stage.removeAttribute('tabindex');
       destination = null;
       steering = 0;
@@ -260,6 +303,7 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
   }
 
   function interrupt(event: Event) {
+    if (trial.mode !== 'off') return;
     if (event.type === 'touchstart' && event.target instanceof Element &&
         event.target.closest('[data-trail-run-control], [data-trail-jump]')) return;
     stopSteering();
@@ -269,6 +313,7 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
 
   function followHash() {
     if (!pinned) return;
+    leaveTrial();
     stopSteering();
     setPlayback('idle');
     const index = panelForHash(window.location.hash);
@@ -279,12 +324,25 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
     if (!pinned || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     const target = event.target;
     if (!(target instanceof Element)) return;
+    if (target.closest('[data-trial-start]')) {
+      startTrial();
+      return;
+    }
+    if (target.closest('[data-trial-exit]')) {
+      exitTrial();
+      return;
+    }
+    if (target.closest('[data-trial-sound]')) {
+      trial.toggleSound();
+      return;
+    }
     if (jumpControl?.contains(target)) {
       jump();
       return;
     }
     if (runControl?.contains(target)) {
       if (playback === 'running') pausePlayback();
+      else if (trial.mode === 'results') startTrial();
       else beginPlayback(playback !== 'paused');
       return;
     }
@@ -310,6 +368,7 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
 
     event.preventDefault();
     if (link.getAttribute('aria-disabled') === 'true') return;
+    leaveTrial();
     stopSteering();
     if (window.location.hash !== link.hash) window.history.pushState(null, '', link.hash);
     if (directory?.open) directory.open = false;
@@ -336,6 +395,21 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
     if (event.key === 'Escape' && directory?.open) {
       directory.open = false;
       directory.querySelector('summary')?.focus();
+      return;
+    }
+    if (trial.mode !== 'off') {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        if (trial.mode === 'results') exitTrial();
+        else if (trial.mode === 'paused') beginPlayback();
+        else pausePlayback();
+      } else if (stage.contains(event.target as Node) && !directory?.open &&
+          (event.key.toLowerCase() === 'w' || event.key === 'ArrowUp' || (event.key === ' ' && event.target === stage))) {
+        event.preventDefault();
+        if (!event.repeat) jump();
+      } else if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key)) {
+        event.preventDefault();
+      }
       return;
     }
     if (event.target instanceof Element && event.target.closest('input, select, textarea, [contenteditable="true"]')) return;
@@ -374,10 +448,15 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
     if (movementKeys[event.key.toLowerCase()] === steering) stopSteering();
   }
 
+  function onBlur() {
+    stopSteering();
+    if (trial.mode !== 'off') pausePlayback();
+  }
+
   window.addEventListener('scroll', requestUpdate, { passive: true });
   window.addEventListener('wheel', interrupt, { passive: true });
   window.addEventListener('touchstart', interrupt, { passive: true });
-  window.addEventListener('blur', stopSteering);
+  window.addEventListener('blur', onBlur);
   window.addEventListener('hashchange', followHash);
   window.addEventListener('popstate', followHash);
   home.addEventListener('click', onClick);
@@ -404,7 +483,7 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
     window.removeEventListener('scroll', requestUpdate);
     window.removeEventListener('wheel', interrupt);
     window.removeEventListener('touchstart', interrupt);
-    window.removeEventListener('blur', stopSteering);
+    window.removeEventListener('blur', onBlur);
     window.removeEventListener('hashchange', followHash);
     window.removeEventListener('popstate', followHash);
     home.removeEventListener('click', onClick);
@@ -416,6 +495,8 @@ function connectTrail(home: HTMLElement, trail: HTMLElement, stage: HTMLElement,
     readingResize.disconnect();
     window.cancelAnimationFrame(frame);
     window.clearTimeout(runTimer);
+    leaveTrial();
+    trial.dispose();
     setPlayback('idle');
     resetCamera();
     stage.removeAttribute('tabindex');

@@ -26,6 +26,9 @@ export function createTrailCamera(stage: HTMLElement, stops: HTMLElement[]) {
   const tokenCount = stage.querySelector('[data-trail-token-count]');
   const announcement = stage.querySelector('[data-trail-announcement]');
   const roadside = stage.querySelector<HTMLElement>('[data-world-roadside]');
+  const atmosphere = stage.querySelector<HTMLElement>('[data-world-atmosphere]');
+  const barriers = Array.from(stage.querySelectorAll<HTMLElement>('[data-trial-barrier]'))
+    .map(element => ({ element, at: Number(element.dataset.trialBarrier) }));
   const roadBlock = roadside?.firstElementChild;
   const ground = stage.querySelector<HTMLElement>('.trail-tiles');
   const runner = stage.querySelector<HTMLElement>('.trail-runner');
@@ -55,6 +58,7 @@ export function createTrailCamera(stage: HTMLElement, stops: HTMLElement[]) {
       token.element.removeAttribute('data-token-collected');
       token.element.removeAttribute('data-token-visible');
     }
+    for (const { element } of barriers) element.removeAttribute('data-barrier-visible');
     if (announcement) announcement.textContent = '';
     updateTokenCount();
     previousPosition = -1;
@@ -137,6 +141,8 @@ export function createTrailCamera(stage: HTMLElement, stops: HTMLElement[]) {
   }
 
   return {
+    get tokensCollected() { return collected; },
+    jumpLift(jump: number) { return Math.min(62, runnerWidth * .82) * jump; },
     measure(viewportWidth: number) {
       width = viewportWidth;
       runnerTravel = width * .63;
@@ -160,7 +166,17 @@ export function createTrailCamera(stage: HTMLElement, stops: HTMLElement[]) {
       const distance = position * stopDistance;
       if (ground) pan(ground, -(distance % 48));
       if (roadside) pan(roadside, -(distance * .89 % blockWidth));
+      if (atmosphere) pan(atmosphere, -(distance * .055 % 96));
       if (runner) pan(runner, runnerTravel * unit(position / last));
+
+      if (stage.dataset.trialState) {
+        for (const { element, at } of barriers) {
+          const x = runnerStart + runnerTravel * at / last + (at - position) * stopDistance;
+          const visible = x > -20 && x < width + 20;
+          element.toggleAttribute('data-barrier-visible', visible);
+          if (visible) pan(element, x);
+        }
+      }
 
       for (const { element, at, finish } of waypoints) {
         const x = (finish ? finishOffset : width * .61) + at * stopDistance - distance;

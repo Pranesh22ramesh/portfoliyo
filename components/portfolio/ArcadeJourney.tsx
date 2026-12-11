@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
-import { ArrowLeft, ArrowRight, ArrowUp, Diamond, Flag, Map, Pause, Play, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUp, CarFront, Diamond, Flag, Map, Pause, Play, RotateCcw, Timer } from 'lucide-react';
+import { challengeHazards } from './trail-challenge';
+import { TrailTimeTrial } from './TrailTimeTrial';
+import { TrailAtmosphere } from './TrailAtmosphere';
 
 const chapters = [
   { id: 'experience', label: 'Journey' },
@@ -78,6 +81,7 @@ function JourneyWorld() {
           </div>
         ))}
       </div>
+      <TrailAtmosphere />
       <div className="trail-roadside" data-world-roadside>
         {[0, 1, 2, 3].map(block => (
           <span className="trail-road-block" key={block}>
@@ -102,6 +106,9 @@ export function JourneyTrail({ children }: { children: ReactNode }) {
         <div className="trail-track">{children}</div>
         <div className="trail-ground" aria-hidden="true">
           <span className="trail-platform"><span className="trail-tiles" /></span>
+          {challengeHazards.map(at => (
+            <span key={at} className="trail-barrier" data-trial-barrier={at}><i /></span>
+          ))}
           {tokenStops.map(({ id }) => (
             <span className="trail-token" data-trail-token={id} key={id}><i /></span>
           ))}
@@ -112,6 +119,7 @@ export function JourneyTrail({ children }: { children: ReactNode }) {
             </span>
           </div>
         </div>
+        <TrailTimeTrial />
         <p className="trail-finish" aria-hidden="true"><Flag size={15} /> Finish reached</p>
         <span className="sr-only" role="status" data-trail-announcement />
         <nav className="trail-hud" aria-label="Journey controls">
@@ -139,6 +147,10 @@ export function JourneyTrail({ children }: { children: ReactNode }) {
                   <span className="trail-touch-hint">Swipe to run. Tap the up arrow to jump. </span>
                   Jump through the floating tokens to collect them.
                 </p>
+                <div className="trail-menu-games">
+                  <button type="button" data-trial-start><Timer size={15} aria-hidden="true" /> Time trial</button>
+                  <a href="/world"><CarFront size={16} aria-hidden="true" /> Drive the 3D city</a>
+                </div>
               </div>
             </details>
             <div className="trail-route" aria-hidden="true">

@@ -4,6 +4,8 @@ The homepage takes Pranesh’s portfolio through one continuous side-scrolling w
 
 Click the trail or tab to it, then hold **A** or **D** to run. Press **W**, use **Space** while the trail itself has focus, or tap **Jump** to collect the five optional tokens. A new full run resets the tokens.
 
+Select **Time trial** for the automatic obstacle course. Jump over six barriers, collect tokens for speed boosts, and try to beat your personal best. Each barrier hit adds two seconds. Pause time does not count. Sound is opt-in and your personal best is stored on this device. Open the route map to find the 3D city.
+
 ## Run locally
 
 Use Node.js 20.9 or later.
